@@ -5,8 +5,11 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
-  },
+    "dev": "node --watch server.js",
+    "test": "node backend/testBattle.js && node backend/testAI.js",
+    "test:battle": "node backend/testBattle.js",
+    "test:ai": "node backend/testAI.js"
+},
   "author": "Payton Peckenpaugh",
   "license": "ISC",
   "dependencies": {
