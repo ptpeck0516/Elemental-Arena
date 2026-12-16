@@ -1,10 +1,18 @@
 const crypto = require("crypto");
 const path = require("path");
 
+// ================================
+// STORAGE
+// ================================
+
 const {
     DATA_DIR,
     readJSON
 } = require("./storage");
+
+// ================================
+// ACCOUNT MANAGEMENT
+// ================================
 
 const {
     getAccount,
@@ -12,75 +20,98 @@ const {
     consumeBattleItem
 } = require("./accounts");
 
+// ================================
+// BATTLE ENGINE
+// ================================
+
 const {
     createBattle,
     submitAction,
     validateAction,
-    forfeitBattle
+    forfeitBattle,
+    disconnectBattle
 } = require("./battleEngine");
+
+// ================================
+// COMPUTER AI
+// ================================
 
 const {
     chooseComputerAction,
     generateComputerTeam
 } = require("./computerAI");
 
-// Store battles in server memory
+// ================================
+// BATTLE STORAGE AND CONFIGURATION
+// ================================
+
 const battles = new Map();
 
-// Associate usernames with their current battle
 const playerBattles = new Map();
 
-// Supported difficulty levels
 const DIFFICULTIES = [
     "easy",
     "normal",
     "hard"
 ];
 
-// Load monster definitions
+const DISCONNECT_TIMEOUT = 10000;
+
+// ================================
+// BATTLE UTILITIES
+// ================================
+
 function getMonsters() {
+
     return readJSON(
         path.join(DATA_DIR, "monsters.json")
     );
 }
 
-// Generate a unique battle ID
 function generateBattleId() {
+
     return crypto.randomBytes(16).toString("hex");
 }
 
-// Retrieve a player's current battle
+function getBattle(battleId) {
+
+    return battles.get(battleId) || null;
+}
+
 function getPlayerBattle(username) {
+
     const battleId = playerBattles.get(
         username.toLowerCase()
     );
 
     if (!battleId) {
+
         return null;
     }
 
-    return battles.get(battleId) || null;
+    return getBattle(battleId);
 }
 
-// Retrieve a battle by ID
-function getBattle(battleId) {
-    return battles.get(battleId) || null;
-}
-
-// Determine whether a player is in an active battle
 function hasActiveBattle(username) {
+
     const battle = getPlayerBattle(username);
 
-    return battle !== null &&
-        battle.status === "active";
+    return Boolean(
+        battle &&
+        battle.status === "active"
+    );
 }
 
-// Remove a completed computer battle
+// ================================
+// COMPLETED BATTLE CLEANUP
+// ================================
+
 function removeCompletedBattle(username) {
 
     const battle = getPlayerBattle(username);
 
     if (!battle || battle.status !== "finished") {
+
         return;
     }
 
@@ -90,6 +121,8 @@ function removeCompletedBattle(username) {
         username.toLowerCase()
     );
 
+    // Keep the battle available if another
+    // participant still references it.
     const stillReferenced = Array.from(
         playerBattles.values()
     ).includes(battle.id);
@@ -100,99 +133,116 @@ function removeCompletedBattle(username) {
     }
 }
 
-// Determine computer inventory based on difficulty
+// ================================
+// COMPUTER INVENTORY
+// ================================
+
 function getComputerInventory(difficulty) {
-    switch (difficulty) {
 
-        case "hard":
-            return {
-                potion: 1,
-                superPotion: 1
-            };
+    if (difficulty === "hard") {
 
-        case "normal":
-            return {
-                potion: 0,
-                superPotion: 0
-            };
-
-        case "easy":
-        default:
-            return {
-                potion: 0,
-                superPotion: 0
-            };
+        return {
+            potion: 1,
+            superPotion: 1
+        };
     }
+
+    return {
+        potion: 0,
+        superPotion: 0
+    };
 }
 
-// Save pending inventory consumption
+// ================================
+// BATTLE ITEM PERSISTENCE
+// ================================
+
 function savePendingBattleItems(battle) {
 
     if (!Array.isArray(battle.pendingItems)) {
+
         battle.pendingItems = [];
     }
 
     while (battle.pendingItems.length > 0) {
 
-        const item = battle.pendingItems[0];
+        const pendingItem = battle.pendingItems[0];
 
         consumeBattleItem(
-            item.username,
+            pendingItem.username,
             battle.id,
-            item.turn,
-            item.itemId
+            pendingItem.turn,
+            pendingItem.itemId
         );
 
-        // Remove only after successful persistence
+        // Remove the pending item only after
+        // its consumption is successfully saved.
         battle.pendingItems.shift();
     }
 }
 
-// Save a completed battle's results
+// ================================
+// BATTLE RESULT PERSISTENCE
+// ================================
+
 function saveBattleResults(battle) {
 
-    // Save any outstanding item deductions first
     savePendingBattleItems(battle);
 
-    if (battle.status !== "finished") {
-        return false;
+    if (
+        battle.status !== "finished" ||
+        battle.resultsSaved
+    ) {
+
+        return;
     }
 
-    if (battle.resultsSaved) {
-        return true;
+    // Accidental disconnections do not count
+    // as wins, losses, or rewarded battles.
+    if (battle.finishReason === "disconnect") {
+
+        battle.resultsSaved = true;
+
+        battle.updatedAt = Date.now();
+
+        return;
     }
 
-    const participantCount =
+    // Computer battles contain one human player.
+    // Multiplayer battles contain two.
+    const humanPlayerCount =
         battle.mode === "computer" ? 1 : 2;
 
     for (
         let playerIndex = 0;
-        playerIndex < participantCount;
+        playerIndex < humanPlayerCount;
         playerIndex++
     ) {
 
         const player = battle.players[playerIndex];
 
-        let outcome = "draw";
+        let outcome;
 
-        let reward = 0;
+        if (battle.winner === null) {
 
-        if (battle.winner !== null) {
+            outcome = "draw";
 
-            if (battle.winner === playerIndex) {
+        } else if (battle.winner === playerIndex) {
 
-                outcome = "win";
+            outcome = "win";
 
-                reward = battle.reward;
+        } else {
 
-            } else {
-
-                outcome = "loss";
-            }
+            outcome = "loss";
         }
 
+        const reward =
+            outcome === "win" ? battle.reward : 0;
+
         recordBattleResult(
+
             player.username,
+
             {
                 battleId: battle.id,
 
@@ -210,19 +260,25 @@ function saveBattleResults(battle) {
     battle.resultsSaved = true;
 
     battle.updatedAt = Date.now();
-
-    return true;
 }
 
-// Retry outstanding account updates
+// ================================
+// FLUSH BATTLE PERSISTENCE
+// ================================
+
 function flushBattlePersistence(battle) {
 
     savePendingBattleItems(battle);
 
     if (battle.status === "finished") {
+
         saveBattleResults(battle);
     }
 }
+
+// ================================
+// ACCOUNT TEAM VALIDATION
+// ================================
 
 function validateAccountTeam(account) {
 
@@ -232,7 +288,9 @@ function validateAccountTeam(account) {
         account.team.length > 3
     ) {
 
-        throw new Error("Invalid battle team.");
+        throw new Error(
+            "Your battle team must contain between one and three monsters."
+        );
     }
 
     if (!account.team.includes(account.starter)) {
@@ -242,9 +300,11 @@ function validateAccountTeam(account) {
         );
     }
 
-    if (!account.team.every(id =>
-        account.ownedMonsters.includes(id)
-    )) {
+    if (
+        !account.team.every(id =>
+            account.ownedMonsters.includes(id)
+        )
+    ) {
 
         throw new Error(
             "Your team contains an unowned monster."
@@ -262,66 +322,34 @@ function validateAccountTeam(account) {
     }
 }
 
-// Start a new computer battle
+// ================================
+// START COMPUTER BATTLE
+// ================================
+
 function startComputerBattle(
     username,
     difficulty = "normal"
 ) {
+
     if (!DIFFICULTIES.includes(difficulty)) {
-        throw new Error("Invalid difficulty level.");
+
+        throw new Error(
+            "Invalid difficulty."
+        );
     }
 
     if (hasActiveBattle(username)) {
+
         throw new Error(
             "You are already participating in a battle."
         );
     }
 
-    function removeCompletedBattle(username) {
-
-    const battle = getPlayerBattle(username);
-
-    if (battle && battle.status === "finished") {
-
-        // Never discard unsaved results
-        flushBattlePersistence(battle);
-
-        battles.delete(battle.id);
-
-        playerBattles.delete(
-            username.toLowerCase()
-        );
-    }
-}
-
     const account = getAccount(username);
 
+    validateAccountTeam(account);
+
     const monsters = getMonsters();
-
-    // Validate the player's team
-    if (
-        !Array.isArray(account.team) ||
-        account.team.length < 1 ||
-        account.team.length > 3
-    ) {
-        throw new Error("Invalid battle team.");
-    }
-
-    if (!account.team.includes(account.starter)) {
-        throw new Error(
-            "Your starter must be part of your team."
-        );
-    }
-
-    const ownsEntireTeam = account.team.every(id =>
-        account.ownedMonsters.includes(id)
-    );
-
-    if (!ownsEntireTeam) {
-        throw new Error(
-            "Your team contains an unowned monster."
-        );
-    }
 
     const computerTeam = generateComputerTeam(
         account.team,
@@ -329,16 +357,23 @@ function startComputerBattle(
     );
 
     const battle = createBattle(
+
         {
             username: account.username,
+
             team: account.team,
+
             inventory: account.inventory
         },
 
         {
             username: "Computer",
+
             team: computerTeam,
-            inventory: getComputerInventory(difficulty)
+
+            inventory: getComputerInventory(
+                difficulty
+            )
         },
 
         monsters,
@@ -346,28 +381,41 @@ function startComputerBattle(
         "computer"
     );
 
+    removeCompletedBattle(username);
+
     battle.id = generateBattleId();
 
     battle.difficulty = difficulty;
 
     battle.updatedAt = Date.now();
 
+    battle.resultsSaved = false;
+
     battle.pendingItems = [];
 
-    battle.equippedBackground =
-        account.cosmetics.equippedBackground;
+    battle.revision = 0;
 
-    battles.set(battle.id, battle);
+    battle.equippedBackground =
+        account.cosmetics?.equippedBackground ||
+        "default";
+
+    battles.set(
+        battle.id,
+        battle
+    );
 
     playerBattles.set(
-        username.toLowerCase(),
+        account.username.toLowerCase(),
         battle.id
     );
 
     return battle;
 }
 
-// Create a live player-versus-player battle
+// ================================
+// START MULTIPLAYER BATTLE
+// ================================
+
 function startMultiplayerBattle(
     hostUsername,
     guestUsername
@@ -442,9 +490,26 @@ function startMultiplayerBattle(
 
     battle.revision = 0;
 
+    // Each multiplayer participant has an
+    // independent connection heartbeat.
+    const now = Date.now();
+
+    battle.lastHeartbeat = [
+        now,
+        now
+    ];
+
+    battle.disconnectedPlayers = [];
+
+    // Each participant may equip a different
+    // arena background.
     battle.backgrounds = [
-        hostAccount.cosmetics.equippedBackground,
-        guestAccount.cosmetics.equippedBackground
+
+        hostAccount.cosmetics?.equippedBackground ||
+        "default",
+
+        guestAccount.cosmetics?.equippedBackground ||
+        "default"
     ];
 
     battles.set(
@@ -465,22 +530,167 @@ function startMultiplayerBattle(
     return battle;
 }
 
-// Verify that a user belongs to a battle
+// ================================
+// PLAYER IDENTIFICATION
+// ================================
+
 function getPlayerIndex(battle, username) {
+
+    const normalizedUsername =
+        username.toLowerCase();
+
+    // Computer battles only allow the
+    // human participant to access them.
     if (battle.mode === "computer") {
-        return battle.players[0].username.toLowerCase()
-            === username.toLowerCase()
+
+        return battle.players[0]
+            .username.toLowerCase() ===
+            normalizedUsername
+
             ? 0
+
             : -1;
     }
 
-    return battle.players.findIndex(player =>
-        player.username.toLowerCase() ===
-        username.toLowerCase()
+    return battle.players.findIndex(
+
+        player =>
+
+            player.username.toLowerCase() ===
+            normalizedUsername
     );
 }
 
-// Generate a safe battle response for the browser
+// ================================
+// PLAYER HEARTBEAT
+// ================================
+
+function updatePlayerHeartbeat(battle, username) {
+
+    const playerIndex = getPlayerIndex(
+        battle,
+        username
+    );
+
+    if (playerIndex === -1) {
+
+        throw new Error(
+            "You are not participating in this battle."
+        );
+    }
+
+    if (
+        battle.mode !== "pvp" ||
+        battle.status !== "active"
+    ) {
+
+        return;
+    }
+
+    // Prevent a late heartbeat from reviving
+    // a battle whose connection has expired.
+    checkDisconnectedPlayers();
+
+    if (battle.status !== "active") {
+
+        return;
+    }
+
+    if (!Array.isArray(battle.lastHeartbeat)) {
+
+        const now = Date.now();
+
+        battle.lastHeartbeat = [
+            now,
+            now
+        ];
+    }
+
+    battle.lastHeartbeat[playerIndex] = Date.now();
+}
+
+// ================================
+// DISCONNECT DETECTION
+// ================================
+
+function checkDisconnectedPlayers(
+    now = Date.now()
+) {
+
+    let disconnectedBattles = 0;
+
+    for (const battle of battles.values()) {
+
+        // Computer battles do not use
+        // multiplayer connection monitoring.
+        if (
+            battle.mode !== "pvp" ||
+            battle.status !== "active" ||
+            !Array.isArray(battle.lastHeartbeat)
+        ) {
+
+            continue;
+        }
+
+        const disconnectedPlayers = [];
+
+        battle.lastHeartbeat.forEach(
+
+            (lastHeartbeat, playerIndex) => {
+
+                if (
+                    now - lastHeartbeat >=
+                    DISCONNECT_TIMEOUT
+                ) {
+
+                    disconnectedPlayers.push(
+                        playerIndex
+                    );
+                }
+            }
+        );
+
+        if (disconnectedPlayers.length === 0) {
+
+            continue;
+        }
+
+        battle.disconnectedPlayers =
+            disconnectedPlayers;
+
+        // End the battle without declaring
+        // a winner or awarding currency.
+        disconnectBattle(battle);
+
+        battle.revision =
+            (battle.revision || 0) + 1;
+
+        battle.updatedAt = now;
+
+        disconnectedBattles++;
+
+        try {
+
+            flushBattlePersistence(battle);
+
+        } catch (error) {
+
+            console.error(
+
+                "Unable to save disconnected battle:",
+
+                error.message
+            );
+        }
+    }
+
+    return disconnectedBattles;
+}
+
+// ================================
+// PUBLIC BATTLE STATE
+// ================================
+
 function getBattleState(battle, username) {
 
     const playerIndex = getPlayerIndex(
@@ -526,6 +736,9 @@ function getBattleState(battle, username) {
 
         finishReason: battle.finishReason,
 
+        disconnectedPlayers:
+            battle.disconnectedPlayers || [],
+
         reward: battle.reward,
 
         playerIndex: playerIndex,
@@ -535,6 +748,7 @@ function getBattleState(battle, username) {
         equippedBackground: equippedBackground,
 
         players: battle.players.map(
+
             (player, index) => ({
 
                 username: player.username,
@@ -543,12 +757,16 @@ function getBattleState(battle, username) {
 
                 activeIndex: player.activeIndex,
 
+                // Only expose the requesting
+                // player's inventory.
                 inventory: index === playerIndex
 
                     ? player.inventory
 
                     : undefined,
 
+                // Reveal whether an action was
+                // selected, but not the action itself.
                 actionSelected:
                     player.action !== null
             })
@@ -562,7 +780,10 @@ function getBattleState(battle, username) {
     };
 }
 
-// Submit a player's computer battle action
+// ================================
+// COMPUTER BATTLE ACTIONS
+// ================================
+
 function submitComputerAction(
     username,
     battleId,
@@ -573,23 +794,35 @@ function submitComputerAction(
     const battle = getBattle(battleId);
 
     if (!battle) {
-        throw new Error("Battle not found.");
+
+        throw new Error(
+            "Battle not found."
+        );
     }
 
     if (battle.mode !== "computer") {
-        throw new Error("Invalid battle mode.");
+
+        throw new Error(
+            "Invalid battle mode."
+        );
     }
 
-    if (getPlayerIndex(battle, username) !== 0) {
+    const playerIndex = getPlayerIndex(
+        battle,
+        username
+    );
+
+    if (playerIndex !== 0) {
+
         throw new Error(
             "You are not participating in this battle."
         );
     }
 
-    // Resolve outstanding persistence before another turn
     flushBattlePersistence(battle);
 
     if (battle.status !== "active") {
+
         throw new Error(
             "This battle has already ended."
         );
@@ -599,16 +832,19 @@ function submitComputerAction(
         !Number.isInteger(expectedTurn) ||
         expectedTurn !== battle.turn
     ) {
+
         throw new Error(
             "Your battle state is outdated. Refresh the battle."
         );
     }
 
-    if (battle.players.some(player =>
-        player.action !== null
-    )) {
+    if (
+        battle.players[0].action !== null ||
+        battle.players[1].action !== null
+    ) {
+
         throw new Error(
-            "An action is already being processed."
+            "An action has already been selected."
         );
     }
 
@@ -619,41 +855,50 @@ function submitComputerAction(
     );
 
     if (!validation.valid) {
+
         throw new Error(validation.message);
     }
 
-    // Verify that the item still exists in permanent storage
+    // Confirm the player still owns the item.
     if (action.type === "item") {
 
         const account = getAccount(username);
 
-        if (account.inventory[action.itemId] <= 0) {
+        if (
+            !Number.isInteger(
+                account.inventory[action.itemId]
+            ) ||
+            account.inventory[action.itemId] <= 0
+        ) {
+
             throw new Error(
                 "You no longer own this item."
             );
         }
     }
 
-    // Computer chooses without seeing the player's action
+    // The computer selects its action before
+    // the human action is submitted.
     const computerAction = chooseComputerAction(
+
         battle,
+
         1,
+
         battle.difficulty
     );
 
-    if (!computerAction) {
-        throw new Error(
-            "Computer could not select an action."
-        );
-    }
-
     const computerValidation = validateAction(
+
         battle,
+
         1,
+
         computerAction
     );
 
     if (!computerValidation.valid) {
+
         throw new Error(
             computerValidation.message
         );
@@ -662,18 +907,27 @@ function submitComputerAction(
     const completedTurn = battle.turn;
 
     const playerResult = submitAction(
+
         battle,
+
         0,
+
         action
     );
 
     if (!playerResult.valid) {
-        throw new Error(playerResult.message);
+
+        throw new Error(
+            playerResult.message
+        );
     }
 
     const computerResult = submitAction(
+
         battle,
+
         1,
+
         computerAction
     );
 
@@ -681,30 +935,40 @@ function submitComputerAction(
 
         battle.players[0].action = null;
 
-        throw new Error(computerResult.message);
+        throw new Error(
+            computerResult.message
+        );
     }
 
-    // Record items that were actually used during this turn
-    battle.events.forEach(event => {
+    if (computerResult.resolved) {
 
-        if (
-            event.type === "heal" &&
-            event.playerIndex === 0
-        ) {
+        battle.revision =
+            (battle.revision || 0) + 1;
 
-            battle.pendingItems.push({
-                username: username,
+        // Persist items consumed by the human.
+        // Computer items are not account items.
+        battle.events.forEach(event => {
 
-                turn: completedTurn,
+            if (
+                event.type === "heal" &&
+                event.playerIndex === 0
+            ) {
 
-                itemId: event.itemId
-            });
-        }
-    });
+                battle.pendingItems.push({
+
+                    username:
+                        battle.players[0].username,
+
+                    turn: completedTurn,
+
+                    itemId: event.itemId
+                });
+            }
+        });
+    }
 
     battle.updatedAt = Date.now();
 
-    // Save consumed items and completed battle results
     flushBattlePersistence(battle);
 
     return getBattleState(
@@ -713,7 +977,10 @@ function submitComputerAction(
     );
 }
 
-// Submit an action during a multiplayer battle
+// ================================
+// MULTIPLAYER BATTLE ACTIONS
+// ================================
+
 function submitMultiplayerAction(
     username,
     battleId,
@@ -725,12 +992,16 @@ function submitMultiplayerAction(
 
     if (!battle) {
 
-        throw new Error("Battle not found.");
+        throw new Error(
+            "Battle not found."
+        );
     }
 
     if (battle.mode !== "pvp") {
 
-        throw new Error("Invalid battle mode.");
+        throw new Error(
+            "Invalid battle mode."
+        );
     }
 
     const playerIndex = getPlayerIndex(
@@ -744,6 +1015,15 @@ function submitMultiplayerAction(
             "You are not participating in this battle."
         );
     }
+
+    // Check for expired connections before
+    // accepting a new player action.
+    checkDisconnectedPlayers();
+
+    updatePlayerHeartbeat(
+        battle,
+        username
+    );
 
     flushBattlePersistence(battle);
 
@@ -774,14 +1054,19 @@ function submitMultiplayerAction(
     }
 
     const validation = validateAction(
+
         battle,
+
         playerIndex,
+
         action
     );
 
     if (!validation.valid) {
 
-        throw new Error(validation.message);
+        throw new Error(
+            validation.message
+        );
     }
 
     // Confirm inventory ownership.
@@ -805,23 +1090,30 @@ function submitMultiplayerAction(
     const completedTurn = battle.turn;
 
     const result = submitAction(
+
         battle,
+
         playerIndex,
+
         action
     );
 
     if (!result.valid) {
 
-        throw new Error(result.message);
+        throw new Error(
+            result.message
+        );
     }
 
-    // Only process events when both players
-    // have submitted their actions.
+    // The battle engine only resolves the turn
+    // after both participants select an action.
     if (result.resolved) {
 
         battle.revision =
             (battle.revision || 0) + 1;
 
+        // Persist consumed items for either
+        // multiplayer participant.
         battle.events.forEach(event => {
 
             if (event.type === "heal") {
@@ -851,6 +1143,10 @@ function submitMultiplayerAction(
     );
 }
 
+// ================================
+// UNIFIED BATTLE ACTION HANDLER
+// ================================
+
 function submitBattleAction(
     username,
     battleId,
@@ -862,15 +1158,21 @@ function submitBattleAction(
 
     if (!battle) {
 
-        throw new Error("Battle not found.");
+        throw new Error(
+            "Battle not found."
+        );
     }
 
     if (battle.mode === "computer") {
 
         return submitComputerAction(
+
             username,
+
             battleId,
+
             action,
+
             expectedTurn
         );
     }
@@ -878,24 +1180,38 @@ function submitBattleAction(
     if (battle.mode === "pvp") {
 
         return submitMultiplayerAction(
+
             username,
+
             battleId,
+
             action,
+
             expectedTurn
         );
     }
 
-    throw new Error("Invalid battle mode.");
+    throw new Error(
+        "Invalid battle mode."
+    );
 }
 
-// Forfeit a player's current battle
+// ================================
+// INTENTIONAL BATTLE FORFEIT
+// ================================
+
 function forfeitPlayerBattle(username) {
 
     const battle = getPlayerBattle(username);
 
     if (!battle) {
+
         return null;
     }
+
+    // An expired connection must not be
+    // converted into an intentional forfeit.
+    checkDisconnectedPlayers();
 
     const playerIndex = getPlayerIndex(
         battle,
@@ -903,19 +1219,21 @@ function forfeitPlayerBattle(username) {
     );
 
     if (playerIndex === -1) {
+
         throw new Error(
             "You are not participating in this battle."
         );
     }
 
-    if (battle.status !== "active") {
+    if (battle.status === "finished") {
 
-        // Retry saving a previously completed battle
         flushBattlePersistence(battle);
 
         return null;
     }
 
+    // Save any outstanding item consumption
+    // before ending the battle.
     flushBattlePersistence(battle);
 
     forfeitBattle(
@@ -924,11 +1242,10 @@ function forfeitPlayerBattle(username) {
     );
 
     battle.revision =
-    (battle.revision || 0) + 1;
+        (battle.revision || 0) + 1;
 
     battle.updatedAt = Date.now();
 
-    // Permanently record the loss
     flushBattlePersistence(battle);
 
     return getBattleState(
@@ -937,7 +1254,13 @@ function forfeitPlayerBattle(username) {
     );
 }
 
+// ================================
+// EXPORTS
+// ================================
+
 module.exports = {
+
+    DISCONNECT_TIMEOUT,
 
     getBattle,
     getPlayerBattle,
@@ -952,6 +1275,9 @@ module.exports = {
     submitComputerAction,
     submitMultiplayerAction,
     submitBattleAction,
+
+    updatePlayerHeartbeat,
+    checkDisconnectedPlayers,
 
     forfeitPlayerBattle,
 

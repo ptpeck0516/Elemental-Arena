@@ -44,7 +44,9 @@ const {
     getBattleState,
     startComputerBattle,
     submitBattleAction,
-    forfeitPlayerBattle
+    forfeitPlayerBattle,
+    updatePlayerHeartbeat,
+    checkDisconnectedPlayers
 } = require("./backend/battleManager");
 
 // ================================
@@ -445,6 +447,8 @@ app.get(
 
         try {
 
+            checkDisconnectedPlayers();
+
             const battle = getPlayerBattle(
                 req.username
             );
@@ -454,13 +458,20 @@ app.get(
             if (!battle) {
 
                 return res.json({
+
                     success: true,
 
                     battle: null
                 });
             }
 
+            updatePlayerHeartbeat(
+                battle,
+                req.username
+            );
+
             res.json({
+
                 success: true,
 
                 battle: getBattleState(
@@ -474,6 +485,7 @@ app.get(
             console.error(error);
 
             res.status(400).json({
+
                 success: false,
 
                 message: error.message
@@ -494,6 +506,8 @@ app.get(
 
         try {
 
+            checkDisconnectedPlayers();
+
             const battle = getBattle(
                 req.params.battleId
             );
@@ -501,15 +515,22 @@ app.get(
             if (!battle) {
 
                 return res.status(404).json({
+
                     success: false,
 
                     message: "Battle not found."
                 });
             }
 
+            updatePlayerHeartbeat(
+                battle,
+                req.username
+            );
+
             res.set("Cache-Control", "no-store");
 
             res.json({
+
                 success: true,
 
                 battle: getBattleState(
@@ -523,6 +544,7 @@ app.get(
             console.error(error);
 
             res.status(403).json({
+
                 success: false,
 
                 message: error.message
@@ -872,6 +894,23 @@ setInterval(
     cleanupExpiredRooms,
     30000
 ).unref();
+
+// Monitor multiplayer player connections.
+setInterval(() => {
+
+    try {
+
+        checkDisconnectedPlayers();
+
+    } catch (error) {
+
+        console.error(
+            "Connection monitoring error:",
+            error.message
+        );
+    }
+
+}, 1000).unref();
 
 // ================================
 // START SERVER

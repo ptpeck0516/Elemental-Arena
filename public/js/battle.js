@@ -8,6 +8,12 @@ let lastAnimatedRevision = 0;
 
 let leavingBattlePage = false;
 
+let heartbeatTimer = null;
+
+let heartbeatPending = false;
+
+let connectionInterrupted = false;
+
 let battle = null;
 
 let selectedDifficulty = "normal";
@@ -101,13 +107,56 @@ function stopBattlePolling() {
 
     battlePollingTimer = null;
   }
+
+  stopHeartbeat();
 }
 
 function startBattlePolling() {
   stopBattlePolling();
 
+  stopHeartbeat();
+
   if (isMultiplayerBattle() && battle.status === "active") {
     battlePollingTimer = setInterval(refreshMultiplayerBattle, 1000);
+
+    startHeartbeat();
+  }
+}
+
+function stopHeartbeat() {
+  if (heartbeatTimer !== null) {
+    clearInterval(heartbeatTimer);
+
+    heartbeatTimer = null;
+  }
+}
+
+function startHeartbeat() {
+  stopHeartbeat();
+
+  if (isMultiplayerBattle() && battle.status === "active") {
+    heartbeatTimer = setInterval(sendHeartbeat, 2000);
+  }
+}
+
+async function sendHeartbeat() {
+  if (
+    !isMultiplayerBattle() ||
+    battle.status !== "active" ||
+    leavingBattlePage ||
+    heartbeatPending
+  ) {
+    return;
+  }
+
+  heartbeatPending = true;
+
+  try {
+    await apiRequest(`/api/battle/${battle.id}`);
+  } catch (error) {
+    console.error("Heartbeat failed:", error.message);
+  } finally {
+    heartbeatPending = false;
   }
 }
 
@@ -480,6 +529,46 @@ function renderBattleLog() {
 function renderResults() {
   stopBattlePolling();
 
+  if (battle.finishReason === "disconnect") {
+    battleControls.hidden = true;
+
+    resultPanel.hidden = false;
+
+    const playerDisconnected = battle.disconnectedPlayers.includes(
+      battle.playerIndex,
+    );
+
+    const opponentDisconnected = battle.disconnectedPlayers.includes(
+      1 - battle.playerIndex,
+    );
+
+    setText("resultIcon", "🔌");
+
+    setText("resultTitle", "Battle Disconnected");
+
+    if (playerDisconnected && opponentDisconnected) {
+      setText("resultMessage", "Both players lost their connection.");
+    } else if (playerDisconnected) {
+      setText(
+        "resultMessage",
+        "Your connection was lost. The battle has ended.",
+      );
+    } else {
+      setText(
+        "resultMessage",
+        "Your opponent lost their connection. The battle has ended.",
+      );
+    }
+
+    setText("resultReward", "No wins, losses, or coins were awarded.");
+
+    setText("rematchButton", "Return to Multiplayer");
+
+    document.getElementById("multiplayerStatus").hidden = true;
+
+    return;
+  }
+
   battleControls.hidden = true;
 
   resultPanel.hidden = false;
@@ -528,124 +617,76 @@ function renderResults() {
 
   battleMessage.textContent = "Battle complete.";
 
-  document.getElementById(
-    "rematchButton"
-).textContent = isMultiplayerBattle()
-
+  document.getElementById("rematchButton").textContent = isMultiplayerBattle()
     ? "Return to Multiplayer"
-
     : "Rematch";
 }
 
 async function refreshMultiplayerBattle() {
+  if (
+    !isMultiplayerBattle() ||
+    processingAction ||
+    pollingBattle ||
+    leavingBattlePage ||
+    battle.status !== "active"
+  ) {
+    return;
+  }
+
+  pollingBattle = true;
+
+  const requestVersion = battleStateVersion;
+
+  const battleId = battle.id;
+
+  let controlsLocked = false;
+
+  try {
+    const data = await apiRequest(`/api/battle/${battleId}`);
 
     if (
-        !isMultiplayerBattle() ||
-        processingAction ||
-        pollingBattle ||
-        leavingBattlePage ||
-        battle.status !== "active"
+      requestVersion !== battleStateVersion ||
+      processingAction ||
+      leavingBattlePage ||
+      battle?.id !== battleId
     ) {
-
-        return;
+      return;
     }
 
-    pollingBattle = true;
+    const nextBattle = data.battle;
 
-    const requestVersion = battleStateVersion;
+    const changed =
+      nextBattle.revision !== battle.revision ||
+      nextBattle.status !== battle.status ||
+      nextBattle.players.some(
+        (player, index) =>
+          player.actionSelected !== battle.players[index].actionSelected,
+      );
 
-    const battleId = battle.id;
+    if (changed) {
+      setProcessing(true);
 
-    let controlsLocked = false;
+      controlsLocked = true;
 
-    try {
-
-        const data = await apiRequest(
-            `/api/battle/${battleId}`
-        );
-
-        if (
-            requestVersion !== battleStateVersion ||
-            processingAction ||
-            leavingBattlePage ||
-            battle?.id !== battleId
-        ) {
-
-            return;
-        }
-
-        const nextBattle = data.battle;
-
-        const changed =
-
-            nextBattle.revision !== battle.revision ||
-
-            nextBattle.status !== battle.status ||
-
-            nextBattle.players.some(
-                (player, index) =>
-
-                    player.actionSelected !==
-                    battle.players[index].actionSelected
-            );
-
-        if (changed) {
-
-            setProcessing(true);
-
-            controlsLocked = true;
-
-            await applyMultiplayerState(nextBattle);
-        }
-
-        const status = document.getElementById(
-            "multiplayerStatus"
-        );
-
-        if (
-            status.classList.contains(
-                "connection-error"
-            )
-        ) {
-
-            renderMultiplayerStatus();
-        }
-
-    } catch (error) {
-
-        console.error(error);
-
-        if (
-            requestVersion === battleStateVersion &&
-            !leavingBattlePage
-        ) {
-
-            const status = document.getElementById(
-                "multiplayerStatus"
-            );
-
-            status.hidden = false;
-
-            status.className =
-                "multiplayer-status connection-error";
-
-            setText(
-                "multiplayerStatusText",
-                "Connection interrupted. Retrying..."
-            );
-        }
-
-    } finally {
-
-        pollingBattle = false;
-
-        if (controlsLocked) {
-
-            setProcessing(false);
-
-            renderBattle();
-        }
+      await applyMultiplayerState(nextBattle);
     }
+
+    showConnectionRestored();
+  } catch (error) {
+    console.error(error);
+
+    if (requestVersion === battleStateVersion && !leavingBattlePage) {
+      showConnectionInterrupted();
+    }
+  } finally {
+    pollingBattle = false;
+
+    if (controlsLocked) {
+      setProcessing(false);
+
+      renderBattle();
+    }
+  }
 }
 
 // ================================
@@ -653,6 +694,16 @@ async function refreshMultiplayerBattle() {
 // ================================
 
 function renderMultiplayerStatus() {
+  if (
+    connectionInterrupted &&
+    isMultiplayerBattle() &&
+    battle.status === "active"
+  ) {
+    showConnectionInterrupted();
+
+    return;
+  }
+
   const container = document.getElementById("multiplayerStatus");
 
   const text = document.getElementById("multiplayerStatusText");
@@ -696,6 +747,31 @@ function renderMultiplayerStatus() {
 
     battleMessage.textContent = "Waiting for opponent...";
   }
+}
+
+function showConnectionInterrupted() {
+  connectionInterrupted = true;
+
+  const status = document.getElementById("multiplayerStatus");
+
+  status.hidden = false;
+
+  status.className = "multiplayer-status connection-error";
+
+  setText(
+    "multiplayerStatusText",
+    "Connection interrupted. Attempting to reconnect...",
+  );
+}
+
+function showConnectionRestored() {
+  if (!connectionInterrupted) {
+    return;
+  }
+
+  connectionInterrupted = false;
+
+  renderMultiplayerStatus();
 }
 
 function renderBattle() {
@@ -749,10 +825,9 @@ function renderBattle() {
   }
   renderMultiplayerStatus();
 
-if (battle.status === "finished") {
-
+  if (battle.status === "finished") {
     stopBattlePolling();
-}
+  }
 }
 
 // ================================
@@ -943,48 +1018,32 @@ async function startBattle() {
 }
 
 async function applyMultiplayerState(nextBattle) {
+  if (!nextBattle || !battle || nextBattle.id !== battle.id) {
+    return;
+  }
 
-    if (
-        !nextBattle ||
-        !battle ||
-        nextBattle.id !== battle.id
-    ) {
+  const nextRevision = nextBattle.revision || 0;
 
-        return;
+  if (nextRevision < lastAnimatedRevision) {
+    return;
+  }
+
+  // Play each resolved turn only once.
+  if (nextRevision > lastAnimatedRevision) {
+    try {
+      // Animate only when the next event
+      // follows our current battle state.
+      if (nextRevision === lastAnimatedRevision + 1) {
+        await playBattleEvents(nextBattle);
+      }
+    } catch (animationError) {
+      console.error(animationError);
     }
 
-    const nextRevision =
-        nextBattle.revision || 0;
+    lastAnimatedRevision = nextRevision;
+  }
 
-    if (nextRevision < lastAnimatedRevision) {
-
-        return;
-    }
-
-    // Play each resolved turn only once.
-    if (nextRevision > lastAnimatedRevision) {
-
-        try {
-
-            // Animate only when the next event
-            // follows our current battle state.
-            if (
-                nextRevision ===
-                lastAnimatedRevision + 1
-            ) {
-
-                await playBattleEvents(nextBattle);
-            }
-
-        } catch (animationError) {
-
-            console.error(animationError);
-        }
-
-        lastAnimatedRevision = nextRevision;
-    }
-
-    battle = nextBattle;
+  battle = nextBattle;
 }
 
 // ================================
@@ -992,106 +1051,73 @@ async function applyMultiplayerState(nextBattle) {
 // ================================
 
 async function submitBattleAction(action) {
+  if (
+    processingAction ||
+    !battle ||
+    battle.status !== "active" ||
+    hasSelectedAction() ||
+    connectionInterrupted
+  ) {
+    return;
+  }
 
-    if (
-        processingAction ||
-        !battle ||
-        battle.status !== "active" ||
-        hasSelectedAction()
-    ) {
+  battleStateVersion++;
 
-        return;
+  setProcessing(true);
+
+  battleMessage.textContent = "Submitting action...";
+
+  try {
+    const data = await apiRequest(
+      `/api/battle/${battle.id}/action`,
+
+      {
+        method: "POST",
+
+        body: JSON.stringify({
+          turn: battle.turn,
+
+          action: action,
+        }),
+      },
+    );
+
+    const nextBattle = data.battle;
+
+    if (isMultiplayerBattle()) {
+      await applyMultiplayerState(nextBattle);
+    } else {
+      try {
+        await playBattleEvents(nextBattle);
+      } catch (animationError) {
+        console.error(animationError);
+      }
+
+      battle = nextBattle;
     }
+  } catch (error) {
+    console.error(error);
 
-    battleStateVersion++;
-
-    setProcessing(true);
-
-    battleMessage.textContent =
-        "Submitting action...";
+    alert(error.message);
 
     try {
+      const data = await apiRequest("/api/battle/current");
 
-        const data = await apiRequest(
-
-            `/api/battle/${battle.id}/action`,
-
-            {
-                method: "POST",
-
-                body: JSON.stringify({
-
-                    turn: battle.turn,
-
-                    action: action
-                })
-            }
-        );
-
-        const nextBattle = data.battle;
-
-        if (isMultiplayerBattle()) {
-
-            await applyMultiplayerState(
-                nextBattle
-            );
-
-        } else {
-
-            try {
-
-                await playBattleEvents(
-                    nextBattle
-                );
-
-            } catch (animationError) {
-
-                console.error(animationError);
-            }
-
-            battle = nextBattle;
-        }
-
-    } catch (error) {
-
-        console.error(error);
-
-        alert(error.message);
-
-        try {
-
-            const data = await apiRequest(
-                "/api/battle/current"
-            );
-
-            if (
-                isMultiplayerBattle() &&
-                data.battle?.id === battle.id
-            ) {
-
-                await applyMultiplayerState(
-                    data.battle
-                );
-
-            } else {
-
-                battle = data.battle;
-            }
-
-        } catch (refreshError) {
-
-            console.error(refreshError);
-        }
-
-    } finally {
-
-        setProcessing(false);
-
-        if (battle) {
-
-            renderBattle();
-        }
+      if (isMultiplayerBattle() && data.battle?.id === battle.id) {
+        await applyMultiplayerState(data.battle);
+      } else {
+        battle = data.battle;
+      }
+    } catch (refreshError) {
+      console.error(refreshError);
     }
+  } finally {
+    setProcessing(false);
+
+    if (battle) {
+      renderBattle();
+    }
+  }
 }
 
 // ================================
@@ -1198,30 +1224,27 @@ async function handleLogout() {
 }
 
 function returnToSetup() {
+  if (processingAction) {
+    return;
+  }
 
-    if (processingAction) {
+  stopBattlePolling();
 
-        return;
-    }
+  if (isMultiplayerBattle()) {
+    window.location.href = "/lobby.html";
 
-    stopBattlePolling();
+    return;
+  }
 
-    if (isMultiplayerBattle()) {
+  battle = null;
 
-        window.location.href = "/lobby.html";
+  lastAnimatedRevision = 0;
 
-        return;
-    }
+  battleScreen.hidden = true;
 
-    battle = null;
+  battleSetup.hidden = false;
 
-    lastAnimatedRevision = 0;
-
-    battleScreen.hidden = true;
-
-    battleSetup.hidden = false;
-
-    resultPanel.hidden = true;
+  resultPanel.hidden = true;
 }
 
 // ================================
@@ -1229,101 +1252,69 @@ function returnToSetup() {
 // ================================
 
 async function initializeBattlePage() {
+  try {
+    const account = await loadAccount();
 
-    try {
-
-        const account = await loadAccount();
-
-        if (!account) {
-
-            return;
-        }
-
-        setText(
-            "currencyDisplay",
-            `🪙 ${account.currency}`
-        );
-
-        const parameters = new URLSearchParams(
-            window.location.search
-        );
-
-        const requestedBattleId =
-            parameters.get("battleId");
-
-        const endpoint = requestedBattleId
-
-            ? `/api/battle/${encodeURIComponent(
-                requestedBattleId
-            )}`
-
-            : "/api/battle/current";
-
-        const data = await apiRequest(endpoint);
-
-        if (
-            data.battle &&
-            (
-                data.battle.status === "active" ||
-                requestedBattleId
-            )
-        ) {
-
-            battle = data.battle;
-
-            lastAnimatedRevision =
-                battle.revision || 0;
-
-            renderBattle();
-
-            startBattlePolling();
-
-        } else {
-
-            battle = null;
-
-            battleSetup.hidden = false;
-
-            battleScreen.hidden = true;
-        }
-
-        protectedContent.hidden = false;
-
-    } catch (error) {
-
-        console.error(error);
-
-        if (getSessionToken()) {
-
-            alert(
-                "Unable to load the battle. " +
-                error.message
-            );
-
-            goToMenu();
-        }
+    if (!account) {
+      return;
     }
+
+    setText("currencyDisplay", `🪙 ${account.currency}`);
+
+    const parameters = new URLSearchParams(window.location.search);
+
+    const requestedBattleId = parameters.get("battleId");
+
+    const endpoint = requestedBattleId
+      ? `/api/battle/${encodeURIComponent(requestedBattleId)}`
+      : "/api/battle/current";
+
+    const data = await apiRequest(endpoint);
+
+    if (data.battle && (data.battle.status === "active" || requestedBattleId)) {
+      battle = data.battle;
+
+      lastAnimatedRevision = battle.revision || 0;
+
+      renderBattle();
+
+      startBattlePolling();
+    } else {
+      battle = null;
+
+      battleSetup.hidden = false;
+
+      battleScreen.hidden = true;
+    }
+
+    protectedContent.hidden = false;
+  } catch (error) {
+    console.error(error);
+
+    if (getSessionToken()) {
+      alert("Unable to load the battle. " + error.message);
+
+      goToMenu();
+    }
+  }
 }
 
 window.addEventListener("pagehide", () => {
+  leavingBattlePage = true;
 
-    leavingBattlePage = true;
+  battleStateVersion++;
 
-    battleStateVersion++;
-
-    stopBattlePolling();
+  stopBattlePolling();
 });
 
-window.addEventListener("pageshow", event => {
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) {
+    leavingBattlePage = false;
 
-    if (event.persisted) {
+    startBattlePolling();
 
-        leavingBattlePage = false;
-
-        startBattlePolling();
-
-        refreshMultiplayerBattle();
-    }
+    refreshMultiplayerBattle();
+  }
 });
 
 // ================================
