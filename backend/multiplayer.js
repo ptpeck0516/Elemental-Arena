@@ -11,7 +11,9 @@ const {
 } = require("./accounts");
 
 const {
-    hasActiveBattle
+    hasActiveBattle,
+    getPlayerBattle,
+    startMultiplayerBattle
 } = require("./battleManager");
 
 // ================================
@@ -76,15 +78,41 @@ function getRoom(code) {
 
 function getPlayerRoom(username) {
 
-    const code = playerRooms.get(
-        normalizeUsername(username)
-    );
+    const key = normalizeUsername(username);
+
+    const code = playerRooms.get(key);
 
     if (!code) {
+
         return null;
     }
 
-    return getRoom(code);
+    const room = getRoom(code);
+
+    if (!room) {
+
+        playerRooms.delete(key);
+
+        return null;
+    }
+
+    if (room.status === "started") {
+
+        const battle = getPlayerBattle(username);
+
+        if (
+            !battle ||
+            battle.id !== room.battleId ||
+            battle.status === "finished"
+        ) {
+
+            deleteRoom(room.code);
+
+            return null;
+        }
+    }
+
+    return room;
 }
 
 function hasRoom(username) {
@@ -132,6 +160,22 @@ function cleanupExpiredRooms() {
         ) {
 
             deleteRoom(room.code);
+
+            continue;
+        }
+
+        if (room.status === "started") {
+
+            const battle = getPlayerBattle(room.host);
+
+            if (
+                !battle ||
+                battle.id !== room.battleId ||
+                battle.status === "finished"
+            ) {
+
+                deleteRoom(room.code);
+            }
         }
     }
 }
@@ -279,10 +323,17 @@ function leaveRoom(username) {
 
     if (room.status !== "waiting") {
 
+    if (hasActiveBattle(username)) {
+
         throw new Error(
-            "You cannot leave a room after its battle starts."
+            "You must finish or forfeit your battle first."
         );
     }
+
+    deleteRoom(room.code);
+
+    return true;
+}
 
     const isHost =
         normalizeUsername(room.host) ===
@@ -463,6 +514,29 @@ function validateRoomStart(username) {
     return room;
 }
 
+// Launch a battle from a completed lobby
+function startRoomBattle(username) {
+
+    const room = validateRoomStart(username);
+
+    const host = room.players[0];
+
+    const guest = room.players[1];
+
+    const battle = startMultiplayerBattle(
+        host.username,
+        guest.username
+    );
+
+    room.status = "started";
+
+    room.battleId = battle.id;
+
+    room.updatedAt = Date.now();
+
+    return room;
+}
+
 // ================================
 // EXPORTS
 // ================================
@@ -488,6 +562,8 @@ module.exports = {
     getRoomState,
 
     validateRoomStart,
+
+    startRoomBattle,
 
     cleanupExpiredRooms
 };

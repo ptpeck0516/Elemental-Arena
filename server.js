@@ -43,7 +43,7 @@ const {
     getPlayerBattle,
     getBattleState,
     startComputerBattle,
-    submitComputerAction,
+    submitBattleAction,
     forfeitPlayerBattle
 } = require("./backend/battleManager");
 
@@ -58,7 +58,7 @@ const {
     joinRoom,
     leaveRoom,
     getRoomState,
-    validateRoomStart,
+    startRoomBattle,
     cleanupExpiredRooms
 } = require("./backend/multiplayer");
 
@@ -535,7 +535,7 @@ app.get(
 // BATTLE ACTIONS
 // ================================
 
-// Submit a computer battle action
+// Submit a computer or multiplayer battle action
 app.post(
     "/api/battle/:battleId/action",
     requireAuth,
@@ -548,7 +548,7 @@ app.post(
                 turn
             } = req.body;
 
-            const battle = submitComputerAction(
+            const battle = submitBattleAction(
                 req.username,
                 req.params.battleId,
                 action,
@@ -556,6 +556,7 @@ app.post(
             );
 
             res.json({
+
                 success: true,
 
                 battle: battle
@@ -566,6 +567,7 @@ app.post(
             console.error(error);
 
             res.status(400).json({
+
                 success: false,
 
                 message: error.message
@@ -768,7 +770,7 @@ app.post(
     }
 );
 
-// Validate that a multiplayer battle is ready
+// Start a live multiplayer battle
 app.post(
     "/api/multiplayer/start",
     requireAuth,
@@ -776,14 +778,15 @@ app.post(
 
         try {
 
-            const room = validateRoomStart(
+            const room = startRoomBattle(
                 req.username
             );
 
             res.json({
+
                 success: true,
 
-                message: "Both players are ready.",
+                message: "Multiplayer battle started.",
 
                 room: getRoomState(
                     room,
@@ -796,6 +799,7 @@ app.post(
             console.error(error);
 
             res.status(400).json({
+
                 success: false,
 
                 message: error.message

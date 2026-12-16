@@ -10,59 +10,48 @@ let pollingTimer = null;
 
 let stateVersion = 0;
 
-const protectedContent =
-    document.getElementById("protectedContent");
+const protectedContent = document.getElementById("protectedContent");
 
-const lobbySelection =
-    document.getElementById("lobbySelection");
+const lobbySelection = document.getElementById("lobbySelection");
 
-const waitingRoom =
-    document.getElementById("waitingRoom");
+const waitingRoom = document.getElementById("waitingRoom");
 
-const roomCodeInput =
-    document.getElementById("roomCodeInput");
+const roomCodeInput = document.getElementById("roomCodeInput");
 
-const connectionStatus =
-    document.getElementById("connectionStatus");
+const connectionStatus = document.getElementById("connectionStatus");
 
-const startBattleButton =
-    document.getElementById("startBattleButton");
+const startBattleButton = document.getElementById("startBattleButton");
 
 // ================================
 // UTILITY FUNCTIONS
 // ================================
 
 function setText(id, text) {
-
-    document.getElementById(id).textContent = text;
+  document.getElementById(id).textContent = text;
 }
 
 function setConnectionStatus(message, isError = false) {
+  connectionStatus.textContent = message;
 
-    connectionStatus.textContent = message;
-
-    connectionStatus.className = isError
-        ? "connection-error"
-        : "connection-online";
+  connectionStatus.className = isError
+    ? "connection-error"
+    : "connection-online";
 }
 
 function setProcessing(value) {
+  processingRequest = value;
 
-    processingRequest = value;
-
-    document.querySelectorAll(
-        ".lobby-container button, " +
-        "#menuButton, #logoutButton"
-    ).forEach(button => {
-
-        button.disabled = value;
+  document
+    .querySelectorAll(
+      ".lobby-container button, " + "#menuButton, #logoutButton",
+    )
+    .forEach((button) => {
+      button.disabled = value;
     });
 
-    if (!value) {
-
-        startBattleButton.disabled =
-            !currentRoom?.canStart;
-    }
+  if (!value) {
+    startBattleButton.disabled = !currentRoom?.canStart;
+  }
 }
 
 // ================================
@@ -70,108 +59,105 @@ function setProcessing(value) {
 // ================================
 
 function renderPlayerCard(container, player, isHost) {
+  container.replaceChildren();
 
-    container.replaceChildren();
+  container.classList.remove("waiting-player");
 
-    container.classList.remove("waiting-player");
+  if (!player) {
+    container.classList.add("waiting-player");
 
-    if (!player) {
+    const icon = document.createElement("div");
 
-        container.classList.add("waiting-player");
+    icon.className = "waiting-icon";
 
-        const icon = document.createElement("div");
+    icon.textContent = "👤";
 
-        icon.className = "waiting-icon";
+    const title = document.createElement("h2");
 
-        icon.textContent = "👤";
+    title.textContent = "Waiting for Player";
 
-        const title = document.createElement("h2");
+    const message = document.createElement("p");
 
-        title.textContent = "Waiting for Player";
+    message.textContent = "Share your room code with a friend.";
 
-        const message = document.createElement("p");
+    container.append(icon, title, message);
 
-        message.textContent =
-            "Share your room code with a friend.";
+    return;
+  }
 
-        container.append(icon, title, message);
+  const badge = document.createElement("span");
 
-        return;
-    }
+  badge.className = "player-role";
 
-    const badge = document.createElement("span");
+  badge.textContent = isHost ? "👑 Host" : "⚔️ Challenger";
 
-    badge.className = "player-role";
+  const name = document.createElement("h2");
 
-    badge.textContent = isHost
-        ? "👑 Host"
-        : "⚔️ Challenger";
+  name.textContent = player.username;
 
-    const name = document.createElement("h2");
+  const stats = document.createElement("p");
 
-    name.textContent = player.username;
+  stats.textContent = `${player.wins} Wins | ${player.losses} Losses`;
 
-    const stats = document.createElement("p");
+  const teamTitle = document.createElement("h3");
 
-    stats.textContent =
-        `${player.wins} Wins | ${player.losses} Losses`;
+  teamTitle.textContent = "Battle Team";
 
-    const teamTitle = document.createElement("h3");
+  const team = document.createElement("div");
 
-    teamTitle.textContent = "Battle Team";
+  team.className = "lobby-team";
 
-    const team = document.createElement("div");
+  player.team.forEach((monster) => {
+    const card = document.createElement("div");
 
-    team.className = "lobby-team";
+    card.className = `lobby-monster ${monster.type.toLowerCase()}`;
 
-    player.team.forEach(monster => {
+    const icon = document.createElement("span");
 
-        const card = document.createElement("div");
+    icon.className = "lobby-monster-icon";
 
-        card.className =
-            `lobby-monster ${monster.type.toLowerCase()}`;
+    icon.textContent = monster.icon;
 
-        const icon = document.createElement("span");
+    const monsterName = document.createElement("strong");
 
-        icon.className = "lobby-monster-icon";
+    monsterName.textContent = monster.name;
 
-        icon.textContent = monster.icon;
+    const type = document.createElement("span");
 
-        const monsterName =
-            document.createElement("strong");
+    type.textContent = monster.type;
 
-        monsterName.textContent = monster.name;
+    const hp = document.createElement("span");
 
-        const type = document.createElement("span");
+    hp.textContent = `HP: ${monster.maxHP}`;
 
-        type.textContent = monster.type;
+    const speed = document.createElement("span");
 
-        const hp = document.createElement("span");
+    speed.textContent = `Speed: ${monster.speed}`;
 
-        hp.textContent = `HP: ${monster.maxHP}`;
+    card.append(icon, monsterName, type, hp, speed);
 
-        const speed = document.createElement("span");
+    team.appendChild(card);
+  });
 
-        speed.textContent = `Speed: ${monster.speed}`;
+  container.append(badge, name, stats, teamTitle, team);
+}
 
-        card.append(
-            icon,
-            monsterName,
-            type,
-            hp,
-            speed
-        );
+function enterMultiplayerBattle() {
+  if (
+    !currentRoom ||
+    currentRoom.status !== "started" ||
+    !currentRoom.battleId
+  ) {
+    return false;
+  }
 
-        team.appendChild(card);
-    });
+  clearInterval(pollingTimer);
 
-    container.append(
-        badge,
-        name,
-        stats,
-        teamTitle,
-        team
-    );
+  window.location.replace(
+    `/battle.html?battleId=${encodeURIComponent(currentRoom.battleId)}`,
+  );
+
+  return true;
 }
 
 // ================================
@@ -179,92 +165,58 @@ function renderPlayerCard(container, player, isHost) {
 // ================================
 
 function renderLobby() {
+  if (enterMultiplayerBattle()) {
+    return;
+  }
 
-    if (!currentRoom) {
+  if (!currentRoom) {
+    lobbySelection.hidden = false;
 
-        lobbySelection.hidden = false;
+    waitingRoom.hidden = true;
 
-        waitingRoom.hidden = true;
+    return;
+  }
 
-        return;
-    }
+  lobbySelection.hidden = true;
 
-    lobbySelection.hidden = true;
+  waitingRoom.hidden = false;
 
-    waitingRoom.hidden = false;
+  setText("roomCode", currentRoom.code);
 
+  const host = currentRoom.players.find(
+    (player) => player.username === currentRoom.host,
+  );
+
+  const guest = currentRoom.players.find(
+    (player) => player.username !== currentRoom.host,
+  );
+
+  renderPlayerCard(document.getElementById("hostPlayer"), host, true);
+
+  renderPlayerCard(document.getElementById("guestPlayer"), guest, false);
+
+  if (currentRoom.playerCount === 2) {
+    setText("roomStatus", "Both players connected!");
+  } else {
+    setText("roomStatus", "Waiting for opponent...");
+  }
+
+  startBattleButton.hidden = !currentRoom.isHost;
+
+  startBattleButton.disabled = processingRequest || !currentRoom.canStart;
+
+  if (currentRoom.isHost) {
     setText(
-        "roomCode",
-        currentRoom.code
+      "startStatus",
+      currentRoom.canStart
+        ? "Your opponent is ready."
+        : "Waiting for another player to join.",
     );
+  } else {
+    setText("startStatus", "Waiting for the host to start the battle.");
+  }
 
-    const host = currentRoom.players.find(player =>
-
-        player.username === currentRoom.host
-    );
-
-    const guest = currentRoom.players.find(player =>
-
-        player.username !== currentRoom.host
-    );
-
-    renderPlayerCard(
-        document.getElementById("hostPlayer"),
-        host,
-        true
-    );
-
-    renderPlayerCard(
-        document.getElementById("guestPlayer"),
-        guest,
-        false
-    );
-
-    if (currentRoom.playerCount === 2) {
-
-        setText(
-            "roomStatus",
-            "Both players connected!"
-        );
-
-    } else {
-
-        setText(
-            "roomStatus",
-            "Waiting for opponent..."
-        );
-    }
-
-    startBattleButton.hidden =
-        !currentRoom.isHost;
-
-    startBattleButton.disabled =
-        processingRequest ||
-        !currentRoom.canStart;
-
-    if (currentRoom.isHost) {
-
-        setText(
-            "startStatus",
-            currentRoom.canStart
-                ? "Your opponent is ready."
-                : "Waiting for another player to join."
-        );
-
-    } else {
-
-        setText(
-            "startStatus",
-            "Waiting for the host to start the battle."
-        );
-    }
-
-    setText(
-        "leaveRoomButton",
-        currentRoom.isHost
-            ? "Close Room"
-            : "Leave Room"
-    );
+  setText("leaveRoomButton", currentRoom.isHost ? "Close Room" : "Leave Room");
 }
 
 // ================================
@@ -272,40 +224,31 @@ function renderLobby() {
 // ================================
 
 async function handleCreateRoom() {
+  if (processingRequest) {
+    return;
+  }
 
-    if (processingRequest) {
-        return;
-    }
+  stateVersion++;
 
-    stateVersion++;
+  setProcessing(true);
 
-    setProcessing(true);
+  try {
+    const data = await apiRequest("/api/multiplayer/create", {
+      method: "POST",
+    });
 
-    try {
+    currentRoom = data.room;
 
-        const data = await apiRequest(
-            "/api/multiplayer/create",
-            {
-                method: "POST"
-            }
-        );
+    renderLobby();
 
-        currentRoom = data.room;
+    setConnectionStatus("Room created successfully.");
+  } catch (error) {
+    console.error(error);
 
-        renderLobby();
-
-        setConnectionStatus("Room created successfully.");
-
-    } catch (error) {
-
-        console.error(error);
-
-        alert(error.message);
-
-    } finally {
-
-        setProcessing(false);
-    }
+    alert(error.message);
+  } finally {
+    setProcessing(false);
+  }
 }
 
 // ================================
@@ -313,59 +256,47 @@ async function handleCreateRoom() {
 // ================================
 
 async function handleJoinRoom(event) {
+  event.preventDefault();
 
-    event.preventDefault();
+  if (processingRequest) {
+    return;
+  }
 
-    if (processingRequest) {
-        return;
-    }
+  const code = roomCodeInput.value.trim().toUpperCase();
 
-    const code = roomCodeInput.value
-        .trim()
-        .toUpperCase();
+  if (!/^[A-Z0-9]{6}$/.test(code)) {
+    alert("Enter a valid six-character room code.");
 
-    if (!/^[A-Z0-9]{6}$/.test(code)) {
+    return;
+  }
 
-        alert("Enter a valid six-character room code.");
+  stateVersion++;
 
-        return;
-    }
+  setProcessing(true);
 
-    stateVersion++;
+  try {
+    const data = await apiRequest("/api/multiplayer/join", {
+      method: "POST",
 
-    setProcessing(true);
+      body: JSON.stringify({
+        code: code,
+      }),
+    });
 
-    try {
+    currentRoom = data.room;
 
-        const data = await apiRequest(
-            "/api/multiplayer/join",
-            {
-                method: "POST",
+    roomCodeInput.value = "";
 
-                body: JSON.stringify({
-                    code: code
-                })
-            }
-        );
+    renderLobby();
 
-        currentRoom = data.room;
+    setConnectionStatus("Joined room successfully.");
+  } catch (error) {
+    console.error(error);
 
-        roomCodeInput.value = "";
-
-        renderLobby();
-
-        setConnectionStatus("Joined room successfully.");
-
-    } catch (error) {
-
-        console.error(error);
-
-        alert(error.message);
-
-    } finally {
-
-        setProcessing(false);
-    }
+    alert(error.message);
+  } finally {
+    setProcessing(false);
+  }
 }
 
 // ================================
@@ -373,59 +304,47 @@ async function handleJoinRoom(event) {
 // ================================
 
 async function leaveCurrentRoom() {
+  if (!currentRoom) {
+    return;
+  }
 
-    if (!currentRoom) {
-        return;
-    }
+  await apiRequest("/api/multiplayer/leave", {
+    method: "POST",
+  });
 
-    await apiRequest(
-        "/api/multiplayer/leave",
-        {
-            method: "POST"
-        }
-    );
+  currentRoom = null;
 
-    currentRoom = null;
-
-    renderLobby();
+  renderLobby();
 }
 
 async function handleLeaveRoom() {
+  if (processingRequest) {
+    return;
+  }
 
-    if (processingRequest) {
-        return;
-    }
+  const message = currentRoom?.isHost
+    ? "Closing this room will remove both players. Continue?"
+    : "Are you sure you want to leave this room?";
 
-    const message = currentRoom?.isHost
+  if (!confirm(message)) {
+    return;
+  }
 
-        ? "Closing this room will remove both players. Continue?"
+  stateVersion++;
 
-        : "Are you sure you want to leave this room?";
+  setProcessing(true);
 
-    if (!confirm(message)) {
-        return;
-    }
+  try {
+    await leaveCurrentRoom();
 
-    stateVersion++;
+    setConnectionStatus("Room left successfully.");
+  } catch (error) {
+    console.error(error);
 
-    setProcessing(true);
-
-    try {
-
-        await leaveCurrentRoom();
-
-        setConnectionStatus("Room left successfully.");
-
-    } catch (error) {
-
-        console.error(error);
-
-        alert(error.message);
-
-    } finally {
-
-        setProcessing(false);
-    }
+    alert(error.message);
+  } finally {
+    setProcessing(false);
+  }
 }
 
 // ================================
@@ -433,26 +352,20 @@ async function handleLeaveRoom() {
 // ================================
 
 async function copyRoomCode() {
+  if (!currentRoom) {
+    return;
+  }
 
-    if (!currentRoom) {
-        return;
-    }
+  try {
+    await navigator.clipboard.writeText(currentRoom.code);
 
-    try {
-
-        await navigator.clipboard.writeText(
-            currentRoom.code
-        );
-
-        setConnectionStatus("Invite code copied!");
-
-    } catch (error) {
-
-        setConnectionStatus(
-            `Invite code: ${currentRoom.code}. Copy it manually.`,
-            true
-        );
-    }
+    setConnectionStatus("Invite code copied!");
+  } catch (error) {
+    setConnectionStatus(
+      `Invite code: ${currentRoom.code}. Copy it manually.`,
+      true,
+    );
+  }
 }
 
 // ================================
@@ -460,46 +373,33 @@ async function copyRoomCode() {
 // ================================
 
 async function handleStartBattle() {
+  if (processingRequest || !currentRoom?.canStart) {
+    return;
+  }
 
-    if (
-        processingRequest ||
-        !currentRoom?.canStart
-    ) {
-        return;
-    }
+  stateVersion++;
 
-    stateVersion++;
+  setProcessing(true);
 
-    setProcessing(true);
+  try {
+    const data = await apiRequest(
+      "/api/multiplayer/start",
 
-    try {
+      {
+        method: "POST",
+      },
+    );
 
-        const data = await apiRequest(
-            "/api/multiplayer/start",
-            {
-                method: "POST"
-            }
-        );
+    currentRoom = data.room;
 
-        currentRoom = data.room;
+    renderLobby();
+  } catch (error) {
+    console.error(error);
 
-        alert(
-            "Both players are ready! " +
-            "Live combat will be enabled in Phase 5.2."
-        );
-
-        renderLobby();
-
-    } catch (error) {
-
-        console.error(error);
-
-        alert(error.message);
-
-    } finally {
-
-        setProcessing(false);
-    }
+    alert(error.message);
+  } finally {
+    setProcessing(false);
+  }
 }
 
 // ================================
@@ -507,64 +407,40 @@ async function handleStartBattle() {
 // ================================
 
 async function refreshLobby() {
+  if (processingRequest || pollingRequest) {
+    return;
+  }
 
-    if (
-        processingRequest ||
-        pollingRequest
-    ) {
-        return;
+  pollingRequest = true;
+
+  const requestVersion = stateVersion;
+
+  try {
+    const data = await apiRequest("/api/multiplayer/current");
+
+    // Ignore outdated responses from earlier requests.
+    if (requestVersion !== stateVersion || processingRequest) {
+      return;
     }
 
-    pollingRequest = true;
+    const previouslyInRoom = currentRoom !== null;
 
-    const requestVersion = stateVersion;
+    currentRoom = data.room;
 
-    try {
+    renderLobby();
 
-        const data = await apiRequest(
-            "/api/multiplayer/current"
-        );
-
-        // Ignore outdated responses from earlier requests.
-        if (
-            requestVersion !== stateVersion ||
-            processingRequest
-        ) {
-            return;
-        }
-
-        const previouslyInRoom =
-            currentRoom !== null;
-
-        currentRoom = data.room;
-
-        renderLobby();
-
-        if (previouslyInRoom && !currentRoom) {
-
-            setConnectionStatus(
-                "The room was closed or expired.",
-                true
-            );
-
-        } else {
-
-            setConnectionStatus("● Connected");
-        }
-
-    } catch (error) {
-
-        console.error(error);
-
-        setConnectionStatus(
-            "Connection interrupted. Retrying...",
-            true
-        );
-
-    } finally {
-
-        pollingRequest = false;
+    if (previouslyInRoom && !currentRoom) {
+      setConnectionStatus("The room was closed or expired.", true);
+    } else {
+      setConnectionStatus("● Connected");
     }
+  } catch (error) {
+    console.error(error);
+
+    setConnectionStatus("Connection interrupted. Retrying...", true);
+  } finally {
+    pollingRequest = false;
+  }
 }
 
 // ================================
@@ -572,72 +448,59 @@ async function refreshLobby() {
 // ================================
 
 async function handleMenu() {
+  if (processingRequest) {
+    return;
+  }
 
-    if (processingRequest) {
-        return;
+  if (currentRoom) {
+    if (
+      !confirm("Returning to the main menu will leave your room. Continue?")
+    ) {
+      return;
     }
+  }
 
-    if (currentRoom) {
+  stateVersion++;
 
-        if (!confirm(
-            "Returning to the main menu will leave your room. Continue?"
-        )) {
-            return;
-        }
-    }
+  setProcessing(true);
 
-    stateVersion++;
+  try {
+    await leaveCurrentRoom();
 
-    setProcessing(true);
+    goToMenu();
+  } catch (error) {
+    console.error(error);
 
-    try {
+    alert(error.message);
 
-        await leaveCurrentRoom();
-
-        goToMenu();
-
-    } catch (error) {
-
-        console.error(error);
-
-        alert(error.message);
-
-        setProcessing(false);
-    }
+    setProcessing(false);
+  }
 }
 
 async function handleLogout() {
+  if (processingRequest) {
+    return;
+  }
 
-    if (processingRequest) {
-        return;
+  if (currentRoom) {
+    if (!confirm("Logging out will leave your room. Continue?")) {
+      return;
     }
+  }
 
-    if (currentRoom) {
+  stateVersion++;
 
-        if (!confirm(
-            "Logging out will leave your room. Continue?"
-        )) {
-            return;
-        }
+  setProcessing(true);
+
+  try {
+    await logout();
+  } finally {
+    setProcessing(false);
+
+    if (getSessionToken()) {
+      await refreshLobby();
     }
-
-    stateVersion++;
-
-    setProcessing(true);
-
-    try {
-
-        await logout();
-
-    } finally {
-
-        setProcessing(false);
-
-        if (getSessionToken()) {
-
-            await refreshLobby();
-        }
-    }
+  }
 }
 
 // ================================
@@ -645,98 +508,81 @@ async function handleLogout() {
 // ================================
 
 async function initializeLobby() {
+  try {
+    currentAccount = await loadAccount();
 
-    try {
-
-        currentAccount = await loadAccount();
-
-        if (!currentAccount) {
-            return;
-        }
-
-        setText(
-            "currencyDisplay",
-            `🪙 ${currentAccount.currency}`
-        );
-
-        const data = await apiRequest(
-            "/api/multiplayer/current"
-        );
-
-        currentRoom = data.room;
-
-        renderLobby();
-
-        protectedContent.hidden = false;
-
-        setConnectionStatus("● Connected");
-
-        pollingTimer = setInterval(
-            refreshLobby,
-            2000
-        );
-
-    } catch (error) {
-
-        console.error(error);
-
-        if (getSessionToken()) {
-
-            alert("Unable to load multiplayer lobby.");
-        }
+    if (!currentAccount) {
+      return;
     }
+
+    setText("currencyDisplay", `🪙 ${currentAccount.currency}`);
+
+    const data = await apiRequest("/api/multiplayer/current");
+
+    currentRoom = data.room;
+
+    renderLobby();
+
+    protectedContent.hidden = false;
+
+    setConnectionStatus("● Connected");
+
+    pollingTimer = setInterval(refreshLobby, 2000);
+  } catch (error) {
+    console.error(error);
+
+    if (getSessionToken()) {
+      alert("Unable to load multiplayer lobby.");
+    }
+  }
 }
 
 // ================================
 // EVENT LISTENERS
 // ================================
 
-document.getElementById("createRoomButton")
-    .addEventListener("click", handleCreateRoom);
+document
+  .getElementById("createRoomButton")
+  .addEventListener("click", handleCreateRoom);
 
-document.getElementById("joinRoomForm")
-    .addEventListener("submit", handleJoinRoom);
+document
+  .getElementById("joinRoomForm")
+  .addEventListener("submit", handleJoinRoom);
 
-document.getElementById("leaveRoomButton")
-    .addEventListener("click", handleLeaveRoom);
+document
+  .getElementById("leaveRoomButton")
+  .addEventListener("click", handleLeaveRoom);
 
-document.getElementById("copyCodeButton")
-    .addEventListener("click", copyRoomCode);
+document
+  .getElementById("copyCodeButton")
+  .addEventListener("click", copyRoomCode);
 
-document.getElementById("startBattleButton")
-    .addEventListener("click", handleStartBattle);
+document
+  .getElementById("startBattleButton")
+  .addEventListener("click", handleStartBattle);
 
-document.getElementById("menuButton")
-    .addEventListener("click", handleMenu);
+document.getElementById("menuButton").addEventListener("click", handleMenu);
 
-document.getElementById("logoutButton")
-    .addEventListener("click", handleLogout);
+document.getElementById("logoutButton").addEventListener("click", handleLogout);
 
 roomCodeInput.addEventListener("input", () => {
-
-    roomCodeInput.value = roomCodeInput.value
-        .toUpperCase()
-        .replace(/[^A-Z0-9]/g, "");
+  roomCodeInput.value = roomCodeInput.value
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
 });
 
 window.addEventListener("pagehide", () => {
-
-    clearInterval(pollingTimer);
+  clearInterval(pollingTimer);
 });
 
-window.addEventListener("pageshow", event => {
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted && getSessionToken()) {
+    clearInterval(pollingTimer);
 
-    if (event.persisted && getSessionToken()) {
+    refreshLobby();
 
-        clearInterval(pollingTimer);
-
-        refreshLobby();
-
-        pollingTimer = setInterval(
-            refreshLobby,
-            2000
-        );
-    }
+    pollingTimer = setInterval(refreshLobby, 2000);
+  }
 });
 
 initializeLobby();

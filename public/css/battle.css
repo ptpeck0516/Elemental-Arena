@@ -744,3 +744,71 @@
         padding: 14px;
     }
 }
+
+/* ================================
+   MULTIPLAYER BATTLE STATUS
+================================ */
+
+.multiplayer-status {
+    padding: 16px 20px;
+
+    margin: 15px 0;
+
+    background: rgba(56, 189, 248, 0.08);
+
+    border: 1px solid #38bdf8;
+
+    border-radius: 12px;
+
+    color: #38bdf8;
+
+    text-align: center;
+
+    font-size: 18px;
+
+    font-weight: bold;
+}
+
+.multiplayer-status.waiting {
+    background: rgba(245, 158, 11, 0.08);
+
+    border-color: #f59e0b;
+
+    color: #fbbf24;
+
+    animation: multiplayer-pulse 1.8s infinite;
+}
+
+.multiplayer-status.ready {
+    background: rgba(74, 222, 128, 0.08);
+
+    border-color: #4ade80;
+
+    color: #4ade80;
+}
+
+.multiplayer-status.connection-error {
+    background: rgba(248, 113, 113, 0.08);
+
+    border-color: #f87171;
+
+    color: #f87171;
+}
+
+@keyframes multiplayer-pulse {
+
+    0%, 100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.65;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .multiplayer-status.waiting {
+        animation: none;
+    }
+}

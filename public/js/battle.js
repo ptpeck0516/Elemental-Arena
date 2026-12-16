@@ -1,3 +1,13 @@
+let battlePollingTimer = null;
+
+let pollingBattle = false;
+
+let battleStateVersion = 0;
+
+let lastAnimatedRevision = 0;
+
+let leavingBattlePage = false;
+
 let battle = null;
 
 let selectedDifficulty = "normal";
@@ -71,6 +81,34 @@ function setProcessing(value) {
         delete button.dataset.previousDisabled;
       }
     });
+}
+
+function isMultiplayerBattle() {
+  return battle?.mode === "pvp";
+}
+
+function hasSelectedAction() {
+  if (!battle) {
+    return false;
+  }
+
+  return getPlayer().actionSelected === true;
+}
+
+function stopBattlePolling() {
+  if (battlePollingTimer !== null) {
+    clearInterval(battlePollingTimer);
+
+    battlePollingTimer = null;
+  }
+}
+
+function startBattlePolling() {
+  stopBattlePolling();
+
+  if (isMultiplayerBattle() && battle.status === "active") {
+    battlePollingTimer = setInterval(refreshMultiplayerBattle, 1000);
+  }
 }
 
 // ================================
@@ -440,6 +478,8 @@ function renderBattleLog() {
 // ================================
 
 function renderResults() {
+  stopBattlePolling();
+
   battleControls.hidden = true;
 
   resultPanel.hidden = false;
@@ -487,11 +527,176 @@ function renderResults() {
   }
 
   battleMessage.textContent = "Battle complete.";
+
+  document.getElementById(
+    "rematchButton"
+).textContent = isMultiplayerBattle()
+
+    ? "Return to Multiplayer"
+
+    : "Rematch";
+}
+
+async function refreshMultiplayerBattle() {
+
+    if (
+        !isMultiplayerBattle() ||
+        processingAction ||
+        pollingBattle ||
+        leavingBattlePage ||
+        battle.status !== "active"
+    ) {
+
+        return;
+    }
+
+    pollingBattle = true;
+
+    const requestVersion = battleStateVersion;
+
+    const battleId = battle.id;
+
+    let controlsLocked = false;
+
+    try {
+
+        const data = await apiRequest(
+            `/api/battle/${battleId}`
+        );
+
+        if (
+            requestVersion !== battleStateVersion ||
+            processingAction ||
+            leavingBattlePage ||
+            battle?.id !== battleId
+        ) {
+
+            return;
+        }
+
+        const nextBattle = data.battle;
+
+        const changed =
+
+            nextBattle.revision !== battle.revision ||
+
+            nextBattle.status !== battle.status ||
+
+            nextBattle.players.some(
+                (player, index) =>
+
+                    player.actionSelected !==
+                    battle.players[index].actionSelected
+            );
+
+        if (changed) {
+
+            setProcessing(true);
+
+            controlsLocked = true;
+
+            await applyMultiplayerState(nextBattle);
+        }
+
+        const status = document.getElementById(
+            "multiplayerStatus"
+        );
+
+        if (
+            status.classList.contains(
+                "connection-error"
+            )
+        ) {
+
+            renderMultiplayerStatus();
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        if (
+            requestVersion === battleStateVersion &&
+            !leavingBattlePage
+        ) {
+
+            const status = document.getElementById(
+                "multiplayerStatus"
+            );
+
+            status.hidden = false;
+
+            status.className =
+                "multiplayer-status connection-error";
+
+            setText(
+                "multiplayerStatusText",
+                "Connection interrupted. Retrying..."
+            );
+        }
+
+    } finally {
+
+        pollingBattle = false;
+
+        if (controlsLocked) {
+
+            setProcessing(false);
+
+            renderBattle();
+        }
+    }
 }
 
 // ================================
 // RENDER BATTLE
 // ================================
+
+function renderMultiplayerStatus() {
+  const container = document.getElementById("multiplayerStatus");
+
+  const text = document.getElementById("multiplayerStatusText");
+
+  container.className = "multiplayer-status";
+
+  if (!isMultiplayerBattle() || battle.status !== "active") {
+    container.hidden = true;
+
+    return;
+  }
+
+  container.hidden = false;
+
+  const playerReady = getPlayer().actionSelected;
+
+  const opponentReady = getOpponent().actionSelected;
+
+  if (playerReady) {
+    container.classList.add("waiting");
+
+    text.textContent = "Action selected. Waiting for opponent...";
+  } else if (opponentReady) {
+    container.classList.add("ready");
+
+    text.textContent = "Your opponent is ready. Select your action.";
+  } else {
+    text.textContent = "Both players are selecting their actions.";
+  }
+
+  if (playerReady) {
+    document
+      .querySelectorAll(
+        "#moveContainer button, " +
+          "#switchContainer button, " +
+          "#itemContainer button",
+      )
+      .forEach((button) => {
+        button.disabled = true;
+      });
+
+    battleMessage.textContent = "Waiting for opponent...";
+  }
+}
 
 function renderBattle() {
   if (!battle) {
@@ -508,7 +713,13 @@ function renderBattle() {
 
   setText("turnDisplay", `Turn ${battle.turn}`);
 
-  setText("difficultyDisplay", capitalize(battle.difficulty || "normal"));
+  setText(
+    "difficultyDisplay",
+
+    isMultiplayerBattle()
+      ? "Live PvP"
+      : capitalize(battle.difficulty || "normal"),
+  );
 
   document.getElementById("battleArena").dataset.background =
     battle.equippedBackground || "default";
@@ -536,6 +747,12 @@ function renderBattle() {
 
     battleMessage.textContent = "Choose your next action.";
   }
+  renderMultiplayerStatus();
+
+if (battle.status === "finished") {
+
+    stopBattlePolling();
+}
 }
 
 // ================================
@@ -725,58 +942,156 @@ async function startBattle() {
   }
 }
 
+async function applyMultiplayerState(nextBattle) {
+
+    if (
+        !nextBattle ||
+        !battle ||
+        nextBattle.id !== battle.id
+    ) {
+
+        return;
+    }
+
+    const nextRevision =
+        nextBattle.revision || 0;
+
+    if (nextRevision < lastAnimatedRevision) {
+
+        return;
+    }
+
+    // Play each resolved turn only once.
+    if (nextRevision > lastAnimatedRevision) {
+
+        try {
+
+            // Animate only when the next event
+            // follows our current battle state.
+            if (
+                nextRevision ===
+                lastAnimatedRevision + 1
+            ) {
+
+                await playBattleEvents(nextBattle);
+            }
+
+        } catch (animationError) {
+
+            console.error(animationError);
+        }
+
+        lastAnimatedRevision = nextRevision;
+    }
+
+    battle = nextBattle;
+}
+
 // ================================
 // SUBMIT BATTLE ACTION
 // ================================
 
 async function submitBattleAction(action) {
-  if (processingAction || !battle || battle.status !== "active") {
-    return;
-  }
 
-  setProcessing(true);
+    if (
+        processingAction ||
+        !battle ||
+        battle.status !== "active" ||
+        hasSelectedAction()
+    ) {
 
-  battleMessage.textContent = "Resolving turn...";
+        return;
+    }
 
-  try {
-    const data = await apiRequest(`/api/battle/${battle.id}/action`, {
-      method: "POST",
+    battleStateVersion++;
 
-      body: JSON.stringify({
-        turn: battle.turn,
-        action: action,
-      }),
-    });
+    setProcessing(true);
 
-    const nextBattle = data.battle;
+    battleMessage.textContent =
+        "Submitting action...";
 
     try {
-      await playBattleEvents(nextBattle);
-    } catch (animationError) {
-      console.error(animationError);
+
+        const data = await apiRequest(
+
+            `/api/battle/${battle.id}/action`,
+
+            {
+                method: "POST",
+
+                body: JSON.stringify({
+
+                    turn: battle.turn,
+
+                    action: action
+                })
+            }
+        );
+
+        const nextBattle = data.battle;
+
+        if (isMultiplayerBattle()) {
+
+            await applyMultiplayerState(
+                nextBattle
+            );
+
+        } else {
+
+            try {
+
+                await playBattleEvents(
+                    nextBattle
+                );
+
+            } catch (animationError) {
+
+                console.error(animationError);
+            }
+
+            battle = nextBattle;
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(error.message);
+
+        try {
+
+            const data = await apiRequest(
+                "/api/battle/current"
+            );
+
+            if (
+                isMultiplayerBattle() &&
+                data.battle?.id === battle.id
+            ) {
+
+                await applyMultiplayerState(
+                    data.battle
+                );
+
+            } else {
+
+                battle = data.battle;
+            }
+
+        } catch (refreshError) {
+
+            console.error(refreshError);
+        }
+
+    } finally {
+
+        setProcessing(false);
+
+        if (battle) {
+
+            renderBattle();
+        }
     }
-
-    battle = nextBattle;
-  } catch (error) {
-    console.error(error);
-
-    alert(error.message);
-
-    // Recover the authoritative server state.
-    try {
-      const data = await apiRequest("/api/battle/current");
-
-      battle = data.battle;
-    } catch (refreshError) {
-      console.error(refreshError);
-    }
-  } finally {
-    setProcessing(false);
-
-    if (battle) {
-      renderBattle();
-    }
-  }
 }
 
 // ================================
@@ -883,17 +1198,30 @@ async function handleLogout() {
 }
 
 function returnToSetup() {
-  if (processingAction) {
-    return;
-  }
 
-  battle = null;
+    if (processingAction) {
 
-  battleScreen.hidden = true;
+        return;
+    }
 
-  battleSetup.hidden = false;
+    stopBattlePolling();
 
-  resultPanel.hidden = true;
+    if (isMultiplayerBattle()) {
+
+        window.location.href = "/lobby.html";
+
+        return;
+    }
+
+    battle = null;
+
+    lastAnimatedRevision = 0;
+
+    battleScreen.hidden = true;
+
+    battleSetup.hidden = false;
+
+    resultPanel.hidden = true;
 }
 
 // ================================
@@ -901,38 +1229,102 @@ function returnToSetup() {
 // ================================
 
 async function initializeBattlePage() {
-  try {
-    const account = await loadAccount();
 
-    if (!account) {
-      return;
+    try {
+
+        const account = await loadAccount();
+
+        if (!account) {
+
+            return;
+        }
+
+        setText(
+            "currencyDisplay",
+            `🪙 ${account.currency}`
+        );
+
+        const parameters = new URLSearchParams(
+            window.location.search
+        );
+
+        const requestedBattleId =
+            parameters.get("battleId");
+
+        const endpoint = requestedBattleId
+
+            ? `/api/battle/${encodeURIComponent(
+                requestedBattleId
+            )}`
+
+            : "/api/battle/current";
+
+        const data = await apiRequest(endpoint);
+
+        if (
+            data.battle &&
+            (
+                data.battle.status === "active" ||
+                requestedBattleId
+            )
+        ) {
+
+            battle = data.battle;
+
+            lastAnimatedRevision =
+                battle.revision || 0;
+
+            renderBattle();
+
+            startBattlePolling();
+
+        } else {
+
+            battle = null;
+
+            battleSetup.hidden = false;
+
+            battleScreen.hidden = true;
+        }
+
+        protectedContent.hidden = false;
+
+    } catch (error) {
+
+        console.error(error);
+
+        if (getSessionToken()) {
+
+            alert(
+                "Unable to load the battle. " +
+                error.message
+            );
+
+            goToMenu();
+        }
     }
-
-    setText("currencyDisplay", `🪙 ${account.currency}`);
-
-    const data = await apiRequest("/api/battle/current");
-
-    if (data.battle && data.battle.status === "active") {
-      battle = data.battle;
-
-      renderBattle();
-    } else {
-      battle = null;
-
-      battleSetup.hidden = false;
-
-      battleScreen.hidden = true;
-    }
-
-    protectedContent.hidden = false;
-  } catch (error) {
-    console.error(error);
-
-    if (getSessionToken()) {
-      alert("Unable to load the battle page.");
-    }
-  }
 }
+
+window.addEventListener("pagehide", () => {
+
+    leavingBattlePage = true;
+
+    battleStateVersion++;
+
+    stopBattlePolling();
+});
+
+window.addEventListener("pageshow", event => {
+
+    if (event.persisted) {
+
+        leavingBattlePage = false;
+
+        startBattlePolling();
+
+        refreshMultiplayerBattle();
+    }
+});
 
 // ================================
 // EVENT LISTENERS
