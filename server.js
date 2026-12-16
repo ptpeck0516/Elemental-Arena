@@ -1,14 +1,20 @@
 const express = require("express");
 const path = require("path");
 
-// Storage
+// ================================
+// STORAGE
+// ================================
+
 const {
     initializeStorage,
     DATA_DIR,
     readJSON
 } = require("./backend/storage");
 
-// Account management
+// ================================
+// ACCOUNT MANAGEMENT
+// ================================
+
 const {
     createAccount,
     authenticateAccount,
@@ -18,14 +24,20 @@ const {
     calculateWinRate
 } = require("./backend/accounts");
 
-// Authentication
+// ================================
+// AUTHENTICATION
+// ================================
+
 const {
     createSession,
     deleteSession,
     requireAuth
 } = require("./backend/authentication");
 
-// Battle management
+// ================================
+// BATTLE MANAGEMENT
+// ================================
+
 const {
     getBattle,
     getPlayerBattle,
@@ -35,35 +47,56 @@ const {
     forfeitPlayerBattle
 } = require("./backend/battleManager");
 
+// ================================
+// MULTIPLAYER MANAGEMENT
+// ================================
+
+const {
+    getPlayerRoom,
+    hasRoom,
+    createRoom,
+    joinRoom,
+    leaveRoom,
+    getRoomState,
+    validateRoomStart,
+    cleanupExpiredRooms
+} = require("./backend/multiplayer");
+
+// ================================
+// SERVER CONFIGURATION
+// ================================
+
 const app = express();
 
 const PORT = process.env.PORT || 3000;
 
-// ================================
-// SERVER INITIALIZATION
-// ================================
-
 initializeStorage();
 
-// Middleware
+// ================================
+// MIDDLEWARE
+// ================================
+
 app.use(express.json());
 
 app.use(express.urlencoded({
     extended: true
 }));
 
-// Serve public website files
-app.use(express.static(
-    path.join(__dirname, "public")
-));
+app.use(
+    express.static(
+        path.join(__dirname, "public")
+    )
+);
 
 // ================================
 // SERVER HEALTH
 // ================================
 
 app.get("/api/health", (req, res) => {
+
     res.json({
         success: true,
+
         message: "Elemental Arena server is running."
     });
 });
@@ -72,9 +105,11 @@ app.get("/api/health", (req, res) => {
 // MONSTER API
 // ================================
 
-// Get available starter monsters
+// Retrieve available starter monsters
 app.get("/api/starters", (req, res) => {
+
     try {
+
         const monsters = readJSON(
             path.join(DATA_DIR, "monsters.json")
         );
@@ -85,48 +120,57 @@ app.get("/api/starters", (req, res) => {
 
         res.json({
             success: true,
+
             starters: starters
         });
 
     } catch (error) {
+
         console.error(error);
 
         res.status(500).json({
             success: false,
+
             message: "Unable to load starter monsters."
         });
     }
 });
 
-// Get all monster definitions
+// Retrieve all monsters
 app.get("/api/monsters", requireAuth, (req, res) => {
+
     try {
+
         const monsters = readJSON(
             path.join(DATA_DIR, "monsters.json")
         );
 
         res.json({
             success: true,
+
             monsters: monsters
         });
 
     } catch (error) {
+
         console.error(error);
 
         res.status(500).json({
             success: false,
+
             message: "Unable to load monsters."
         });
     }
 });
 
 // ================================
-// AUTHENTICATION API
+// ACCOUNT REGISTRATION
 // ================================
 
-// Register a new account
 app.post("/api/register", (req, res) => {
+
     try {
+
         const {
             username,
             password,
@@ -145,24 +189,34 @@ app.post("/api/register", (req, res) => {
 
         res.status(201).json({
             success: true,
+
             message: "Account created successfully.",
+
             token: token,
+
             account: account
         });
 
     } catch (error) {
+
         console.error(error);
 
         res.status(400).json({
             success: false,
+
             message: error.message
         });
     }
 });
 
-// Log into an existing account
+// ================================
+// ACCOUNT LOGIN
+// ================================
+
 app.post("/api/login", (req, res) => {
+
     try {
+
         const {
             username,
             password
@@ -174,8 +228,10 @@ app.post("/api/login", (req, res) => {
         );
 
         if (!account) {
+
             return res.status(401).json({
                 success: false,
+
                 message: "Incorrect username or password."
             });
         }
@@ -186,27 +242,33 @@ app.post("/api/login", (req, res) => {
 
         res.json({
             success: true,
+
             token: token,
+
             account: account
         });
 
     } catch (error) {
+
         console.error(error);
 
         res.status(500).json({
             success: false,
+
             message: "Unable to log in."
         });
     }
 });
 
 // ================================
-// ACCOUNT API
+// ACCOUNT INFORMATION
 // ================================
 
-// Get the currently logged-in account
+// Retrieve the authenticated player's account
 app.get("/api/account", requireAuth, (req, res) => {
+
     try {
+
         const account = getAccount(
             req.username
         );
@@ -215,33 +277,38 @@ app.get("/api/account", requireAuth, (req, res) => {
 
         res.json({
             success: true,
+
             account: account
         });
 
     } catch (error) {
+
         console.error(error);
 
         res.status(500).json({
             success: false,
+
             message: "Unable to retrieve account."
         });
     }
 });
 
-// Get detailed account information
+// Retrieve detailed account statistics
 app.get(
     "/api/account/details",
     requireAuth,
     (req, res) => {
+
         try {
+
             const account = getAccount(
                 req.username
             );
 
             const leaderboard = getLeaderboard();
 
-            const player = leaderboard.find(entry =>
-                entry.username === account.username
+            const player = leaderboard.find(
+                entry => entry.username === account.username
             );
 
             const winRate = calculateWinRate(
@@ -253,17 +320,23 @@ app.get(
 
             res.json({
                 success: true,
+
                 account: account,
+
                 rank: player ? player.rank : null,
+
                 totalPlayers: leaderboard.length,
+
                 winRate: winRate
             });
 
         } catch (error) {
+
             console.error(error);
 
             res.status(500).json({
                 success: false,
+
                 message: "Unable to load account details."
             });
         }
@@ -274,27 +347,32 @@ app.get(
 // LEADERBOARD API
 // ================================
 
-// Get current leaderboard
 app.get(
     "/api/leaderboard",
     requireAuth,
     (req, res) => {
+
         try {
+
             const leaderboard = getLeaderboard();
 
             res.set("Cache-Control", "no-store");
 
             res.json({
                 success: true,
+
                 leaderboard: leaderboard,
+
                 currentUsername: req.username
             });
 
         } catch (error) {
+
             console.error(error);
 
             res.status(500).json({
                 success: false,
+
                 message: "Unable to load leaderboard."
             });
         }
@@ -305,12 +383,26 @@ app.get(
 // COMPUTER BATTLE API
 // ================================
 
-// Start a new computer battle
+// Start a computer battle
 app.post(
     "/api/battle/computer/start",
     requireAuth,
     (req, res) => {
+
         try {
+
+            // Remove expired multiplayer rooms.
+            cleanupExpiredRooms();
+
+            // Prevent players from starting a computer
+            // battle while inside a multiplayer room.
+            if (hasRoom(req.username)) {
+
+                throw new Error(
+                    "Leave your multiplayer room before starting a computer battle."
+                );
+            }
+
             const difficulty =
                 req.body.difficulty || "normal";
 
@@ -329,22 +421,30 @@ app.post(
             });
 
         } catch (error) {
+
             console.error(error);
 
             res.status(400).json({
                 success: false,
+
                 message: error.message
             });
         }
     }
 );
 
-// Retrieve the current player's battle
+// ================================
+// CURRENT BATTLE
+// ================================
+
+// Retrieve the player's current battle
 app.get(
     "/api/battle/current",
     requireAuth,
     (req, res) => {
+
         try {
+
             const battle = getPlayerBattle(
                 req.username
             );
@@ -352,8 +452,10 @@ app.get(
             res.set("Cache-Control", "no-store");
 
             if (!battle) {
+
                 return res.json({
                     success: true,
+
                     battle: null
                 });
             }
@@ -368,29 +470,39 @@ app.get(
             });
 
         } catch (error) {
+
             console.error(error);
 
             res.status(400).json({
                 success: false,
+
                 message: error.message
             });
         }
     }
 );
 
+// ================================
+// BATTLE STATE
+// ================================
+
 // Retrieve a specific battle
 app.get(
     "/api/battle/:battleId",
     requireAuth,
     (req, res) => {
+
         try {
+
             const battle = getBattle(
                 req.params.battleId
             );
 
             if (!battle) {
+
                 return res.status(404).json({
                     success: false,
+
                     message: "Battle not found."
                 });
             }
@@ -407,22 +519,30 @@ app.get(
             });
 
         } catch (error) {
+
             console.error(error);
 
             res.status(403).json({
                 success: false,
+
                 message: error.message
             });
         }
     }
 );
 
+// ================================
+// BATTLE ACTIONS
+// ================================
+
 // Submit a computer battle action
 app.post(
     "/api/battle/:battleId/action",
     requireAuth,
     (req, res) => {
+
         try {
+
             const {
                 action,
                 turn
@@ -437,47 +557,60 @@ app.post(
 
             res.json({
                 success: true,
+
                 battle: battle
             });
 
         } catch (error) {
+
             console.error(error);
 
             res.status(400).json({
                 success: false,
+
                 message: error.message
             });
         }
     }
 );
 
-// Forfeit the current battle
+// ================================
+// BATTLE FORFEIT
+// ================================
+
 app.post(
     "/api/battle/forfeit",
     requireAuth,
     (req, res) => {
+
         try {
+
             const battle = forfeitPlayerBattle(
                 req.username
             );
 
             if (!battle) {
+
                 return res.status(400).json({
                     success: false,
+
                     message: "No active battle found."
                 });
             }
 
             res.json({
                 success: true,
+
                 battle: battle
             });
 
         } catch (error) {
+
             console.error(error);
 
             res.status(400).json({
                 success: false,
+
                 message: error.message
             });
         }
@@ -485,55 +618,266 @@ app.post(
 );
 
 // ================================
-// LOGOUT API
+// MULTIPLAYER LOBBY API
 // ================================
 
-// Save account and log out
-// Save account and log out
-app.post("/api/logout", requireAuth, (req, res) => {
+// Create a private multiplayer room
+app.post(
+    "/api/multiplayer/create",
+    requireAuth,
+    (req, res) => {
 
-    try {
+        try {
 
-        // Resolve and save any active battle first
-        forfeitPlayerBattle(req.username);
+            const room = createRoom(
+                req.username
+            );
 
-        // Retrieve the latest account information
-        const account = getAccount(
-            req.username
-        );
+            res.status(201).json({
+                success: true,
 
-        // Confirm account data is saved
-        saveAccount(account);
+                room: getRoomState(
+                    room,
+                    req.username
+                )
+            });
 
-        // End the session only after saving succeeds
-        deleteSession(req.token);
+        } catch (error) {
 
-        res.json({
-            success: true,
+            console.error(error);
 
-            message: "Account saved successfully."
-        });
+            res.status(400).json({
+                success: false,
 
-    } catch (error) {
-
-        console.error(error);
-
-        res.status(500).json({
-            success: false,
-
-            message:
-                "Unable to save account. Logout cancelled."
-        });
+                message: error.message
+            });
+        }
     }
-});
+);
+
+// Join an existing multiplayer room
+app.post(
+    "/api/multiplayer/join",
+    requireAuth,
+    (req, res) => {
+
+        try {
+
+            const room = joinRoom(
+                req.username,
+                req.body.code
+            );
+
+            res.json({
+                success: true,
+
+                room: getRoomState(
+                    room,
+                    req.username
+                )
+            });
+
+        } catch (error) {
+
+            console.error(error);
+
+            res.status(400).json({
+                success: false,
+
+                message: error.message
+            });
+        }
+    }
+);
+
+// Retrieve the player's current multiplayer room
+app.get(
+    "/api/multiplayer/current",
+    requireAuth,
+    (req, res) => {
+
+        try {
+
+            cleanupExpiredRooms();
+
+            const room = getPlayerRoom(
+                req.username
+            );
+
+            res.set("Cache-Control", "no-store");
+
+            if (!room) {
+
+                return res.json({
+                    success: true,
+
+                    room: null
+                });
+            }
+
+            res.json({
+                success: true,
+
+                room: getRoomState(
+                    room,
+                    req.username
+                )
+            });
+
+        } catch (error) {
+
+            console.error(error);
+
+            res.status(400).json({
+                success: false,
+
+                message: error.message
+            });
+        }
+    }
+);
+
+// Leave or close the current multiplayer room
+app.post(
+    "/api/multiplayer/leave",
+    requireAuth,
+    (req, res) => {
+
+        try {
+
+            leaveRoom(
+                req.username
+            );
+
+            res.json({
+                success: true,
+
+                message: "Room left successfully."
+            });
+
+        } catch (error) {
+
+            console.error(error);
+
+            res.status(400).json({
+                success: false,
+
+                message: error.message
+            });
+        }
+    }
+);
+
+// Validate that a multiplayer battle is ready
+app.post(
+    "/api/multiplayer/start",
+    requireAuth,
+    (req, res) => {
+
+        try {
+
+            const room = validateRoomStart(
+                req.username
+            );
+
+            res.json({
+                success: true,
+
+                message: "Both players are ready.",
+
+                room: getRoomState(
+                    room,
+                    req.username
+                )
+            });
+
+        } catch (error) {
+
+            console.error(error);
+
+            res.status(400).json({
+                success: false,
+
+                message: error.message
+            });
+        }
+    }
+);
+
+// ================================
+// LOGOUT
+// ================================
+
+// Save account information before logging out
+app.post(
+    "/api/logout",
+    requireAuth,
+    (req, res) => {
+
+        try {
+
+            // Resolve and save any active battle.
+            forfeitPlayerBattle(
+                req.username
+            );
+
+            // Retrieve the latest account information.
+            const account = getAccount(
+                req.username
+            );
+
+            // Confirm account data is saved.
+            saveAccount(account);
+
+            // Remove the player from any waiting room.
+            leaveRoom(
+                req.username
+            );
+
+            // End the session only after saving succeeds.
+            deleteSession(
+                req.token
+            );
+
+            res.json({
+                success: true,
+
+                message: "Account saved successfully."
+            });
+
+        } catch (error) {
+
+            console.error(error);
+
+            res.status(500).json({
+                success: false,
+
+                message:
+                    "Unable to save account. Logout cancelled."
+            });
+        }
+    }
+);
+
+// ================================
+// AUTOMATIC ROOM CLEANUP
+// ================================
+
+// Remove expired multiplayer rooms every 30 seconds.
+setInterval(
+    cleanupExpiredRooms,
+    30000
+).unref();
 
 // ================================
 // START SERVER
 // ================================
 
 app.listen(PORT, "0.0.0.0", () => {
+
     console.log("================================");
     console.log("Elemental Arena");
     console.log(`Server running on port ${PORT}`);
+    console.log("Multiplayer lobby enabled.");
     console.log("================================");
 });

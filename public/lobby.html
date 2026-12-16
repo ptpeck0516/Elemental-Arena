@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Elemental Arena | Multiplayer</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+
+    <link rel="stylesheet" href="/css/lobby.css">
+
+</head>
+
+<body>
+
+<div id="protectedContent" hidden>
+
+    <header class="topbar">
+
+        <div class="brand">
+            Elemental Arena
+        </div>
+
+        <div class="topbar-actions">
+
+            <span id="currencyDisplay">🪙 0</span>
+
+            <button id="menuButton"
+                    class="secondary-button">
+
+                Main Menu
+
+            </button>
+
+            <button id="logoutButton"
+                    class="danger-button">
+
+                Logout
+
+            </button>
+
+        </div>
+
+    </header>
+
+    <main class="lobby-container">
+
+        <h1>⚔️ Live Multiplayer</h1>
+
+        <p class="muted-text">
+
+            Challenge another trainer in a private arena.
+
+        </p>
+
+        <!-- Create or Join -->
+
+        <section id="lobbySelection">
+
+            <div class="lobby-selection-grid">
+
+                <div class="lobby-option">
+
+                    <span class="lobby-option-icon">
+                        🏰
+                    </span>
+
+                    <h2>Create Room</h2>
+
+                    <p>
+
+                        Create a private arena and share
+                        your invite code with a friend.
+
+                    </p>
+
+                    <button id="createRoomButton"
+                            class="primary-button">
+
+                        Create Room
+
+                    </button>
+
+                </div>
+
+                <div class="lobby-option">
+
+                    <span class="lobby-option-icon">
+                        🔑
+                    </span>
+
+                    <h2>Join Room</h2>
+
+                    <p>
+
+                        Enter a friend's invite code
+                        to join their arena.
+
+                    </p>
+
+                    <form id="joinRoomForm">
+
+                        <label for="roomCodeInput">
+
+                            Room Code
+
+                        </label>
+
+                        <input
+                            type="text"
+                            id="roomCodeInput"
+                            maxlength="6"
+                            placeholder="ABC123"
+                            autocomplete="off"
+                            spellcheck="false"
+                            required>
+
+                        <button type="submit"
+                                class="primary-button">
+
+                            Join Room
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Waiting Room -->
+
+        <section id="waitingRoom" hidden>
+
+            <div class="room-banner">
+
+                <h2>Private Battle Room</h2>
+
+                <p>
+
+                    Share this invite code with your opponent.
+
+                </p>
+
+                <div class="room-code-container">
+
+                    <span id="roomCode">
+                        ------
+                    </span>
+
+                    <button id="copyCodeButton"
+                            class="secondary-button">
+
+                        Copy Code
+
+                    </button>
+
+                </div>
+
+                <p id="roomStatus">
+
+                    Waiting for opponent...
+
+                </p>
+
+            </div>
+
+            <div class="room-player-grid">
+
+                <div id="hostPlayer"
+                     class="room-player-card">
+
+                </div>
+
+                <div class="versus-label">
+
+                    VS
+
+                </div>
+
+                <div id="guestPlayer"
+                     class="room-player-card">
+
+                </div>
+
+            </div>
+
+            <div class="room-controls">
+
+                <p id="startStatus"
+                   class="muted-text">
+
+                </p>
+
+                <button id="startBattleButton"
+                        class="primary-button"
+                        disabled>
+
+                    Start Battle
+
+                </button>
+
+                <button id="leaveRoomButton"
+                        class="danger-button">
+
+                    Leave Room
+
+                </button>
+
+            </div>
+
+        </section>
+
+        <div id="connectionStatus"
+             role="status">
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="/js/common.js"></script>
+
+<script src="/js/lobby.js"></script>
+
+</body>
+
+</html>
