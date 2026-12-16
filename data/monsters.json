@@ -1,0 +1,110 @@
+[
+    {
+        "id": "emberfang",
+        "name": "Emberfang",
+        "type": "Fire",
+        "icon": "🔥",
+        "description": "A fierce and fast monster with powerful fire attacks.",
+        "maxHP": 100,
+        "speed": 65,
+        "starter": true,
+        "moves": [
+            {
+                "name": "Ember",
+                "type": "Fire",
+                "power": 15,
+                "pp": 15
+            },
+            {
+                "name": "Flame Bite",
+                "type": "Fire",
+                "power": 25,
+                "pp": 10
+            },
+            {
+                "name": "Fire Blast",
+                "type": "Fire",
+                "power": 40,
+                "pp": 5
+            },
+            {
+                "name": "Scratch",
+                "type": "Normal",
+                "power": 10,
+                "pp": 20
+            }
+        ]
+    },
+    {
+        "id": "aquafin",
+        "name": "Aquafin",
+        "type": "Water",
+        "icon": "💧",
+        "description": "A balanced aquatic monster with reliable water attacks.",
+        "maxHP": 110,
+        "speed": 50,
+        "starter": true,
+        "moves": [
+            {
+                "name": "Water Gun",
+                "type": "Water",
+                "power": 15,
+                "pp": 15
+            },
+            {
+                "name": "Aqua Tail",
+                "type": "Water",
+                "power": 25,
+                "pp": 10
+            },
+            {
+                "name": "Hydro Blast",
+                "type": "Water",
+                "power": 40,
+                "pp": 5
+            },
+            {
+                "name": "Tackle",
+                "type": "Normal",
+                "power": 10,
+                "pp": 20
+            }
+        ]
+    },
+    {
+        "id": "thornling",
+        "name": "Thornling",
+        "type": "Grass",
+        "icon": "🌿",
+        "description": "A durable forest monster with high health and strong defenses.",
+        "maxHP": 120,
+        "speed": 40,
+        "starter": true,
+        "moves": [
+            {
+                "name": "Leaf Strike",
+                "type": "Grass",
+                "power": 15,
+                "pp": 15
+            },
+            {
+                "name": "Vine Whip",
+                "type": "Grass",
+                "power": 25,
+                "pp": 10
+            },
+            {
+                "name": "Solar Burst",
+                "type": "Grass",
+                "power": 40,
+                "pp": 5
+            },
+            {
+                "name": "Tackle",
+                "type": "Normal",
+                "power": 10,
+                "pp": 20
+            }
+        ]
+    }
+]

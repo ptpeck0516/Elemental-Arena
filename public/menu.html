@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Elemental Arena | Main Menu</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+    <div id="protectedContent" hidden>
+
+        <header class="topbar">
+
+            <div class="brand">
+                Elemental Arena
+            </div>
+
+            <div class="topbar-actions">
+
+                <span id="currencyDisplay">
+                    🪙 0
+                </span>
+
+                <button
+                    id="logoutButton"
+                    class="danger-button"
+                >
+                    Logout
+                </button>
+
+            </div>
+
+        </header>
+
+        <main class="menu-container">
+
+            <h1 id="welcomeMessage">
+                Welcome, Trainer!
+            </h1>
+
+            <p class="subtitle">
+                Your next adventure awaits.
+            </p>
+
+            <section class="player-summary">
+
+                <div>
+                    <span>Starter</span>
+                    <strong id="starterDisplay">---</strong>
+                </div>
+
+                <div>
+                    <span>Victories</span>
+                    <strong id="winsDisplay">0</strong>
+                </div>
+
+                <div>
+                    <span>Currency</span>
+                    <strong id="coinsDisplay">0</strong>
+                </div>
+
+            </section>
+
+            <section class="menu-grid">
+
+                <button class="menu-card" data-page="computer">
+                    <span class="menu-icon">⚔️</span>
+                    <strong>Computer Battle</strong>
+                    <span>Challenge the computer.</span>
+                </button>
+
+                <button class="menu-card" data-page="pvp">
+                    <span class="menu-icon">🌐</span>
+                    <strong>Live Battle</strong>
+                    <span>Challenge another trainer.</span>
+                </button>
+
+                <button class="menu-card" data-page="leaderboard">
+                    <span class="menu-icon">🏆</span>
+                    <strong>Leaderboards</strong>
+                    <span>View trainer rankings.</span>
+                </button>
+
+                <button class="menu-card" data-page="account">
+                    <span class="menu-icon">👤</span>
+                    <strong>Account Details</strong>
+                    <span>View your trainer profile.</span>
+                </button>
+
+                <button class="menu-card" data-page="inventory">
+                    <span class="menu-icon">🎒</span>
+                    <strong>Inventory</strong>
+                    <span>Manage monsters and items.</span>
+                </button>
+
+                <button class="menu-card" data-page="store">
+                    <span class="menu-icon">🛒</span>
+                    <strong>Store</strong>
+                    <span>Purchase new equipment.</span>
+                </button>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/menu.js"></script>
+
+</body>
+</html>
