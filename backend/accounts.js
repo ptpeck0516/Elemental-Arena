@@ -142,6 +142,8 @@ function createAccount(username, password, starter) {
             equippedBackground: "default"
         },
 
+        battleHistory: [],
+
         createdAt: new Date().toISOString()
     };
 
@@ -245,13 +247,182 @@ function getLeaderboard() {
     return leaderboard;
 }
 
+// Permanently record a completed battle
+function recordBattleResult(username, result) {
+
+    const {
+        battleId,
+        mode,
+        outcome,
+        reward,
+        reason
+    } = result;
+
+    if (
+        typeof battleId !== "string" ||
+        !battleId
+    ) {
+        throw new Error("Invalid battle ID.");
+    }
+
+    if (!["computer", "pvp"].includes(mode)) {
+        throw new Error("Invalid battle mode.");
+    }
+
+    if (!["win", "loss", "draw"].includes(outcome)) {
+        throw new Error("Invalid battle outcome.");
+    }
+
+    if (!Number.isInteger(reward) || reward < 0) {
+        throw new Error("Invalid battle reward.");
+    }
+
+    if (outcome !== "win" && reward !== 0) {
+        throw new Error(
+            "Only winning players may receive rewards."
+        );
+    }
+
+    const account = getAccount(username);
+
+    // Support accounts created before battle history
+    if (!Array.isArray(account.battleHistory)) {
+        account.battleHistory = [];
+    }
+
+    // Prevent duplicate rewards and statistics
+    const existingResult = account.battleHistory.find(
+        entry => entry.battleId === battleId
+    );
+
+    if (existingResult) {
+
+        return {
+            account: account,
+            alreadyRecorded: true
+        };
+    }
+
+    // Update overall statistics
+    if (outcome === "win") {
+
+        account.statistics.wins++;
+
+        account.currency += reward;
+
+        if (mode === "computer") {
+            account.statistics.computerWins++;
+        }
+
+        if (mode === "pvp") {
+            account.statistics.pvpWins++;
+        }
+
+    } else if (outcome === "loss") {
+
+        account.statistics.losses++;
+
+        if (mode === "computer") {
+            account.statistics.computerLosses++;
+        }
+
+        if (mode === "pvp") {
+            account.statistics.pvpLosses++;
+        }
+    }
+
+    // Save the completed battle in account history
+    account.battleHistory.push({
+        battleId: battleId,
+
+        mode: mode,
+
+        outcome: outcome,
+
+        reward: reward,
+
+        reason: reason,
+
+        completedAt: new Date().toISOString()
+    });
+
+    // Persist the account
+    saveAccount(account);
+
+    return {
+        account: account,
+        alreadyRecorded: false
+    };
+}
+
+// Permanently consume an inventory item
+function consumeBattleItem(
+    username,
+    battleId,
+    turn,
+    itemId
+) {
+
+    const allowedItems = [
+        "potion",
+        "superPotion"
+    ];
+
+    if (!allowedItems.includes(itemId)) {
+        throw new Error("Invalid battle item.");
+    }
+
+    const account = getAccount(username);
+
+    // Track item consumption to prevent duplicate deductions
+    if (!Array.isArray(account.battleItemHistory)) {
+        account.battleItemHistory = [];
+    }
+
+    const consumptionId =
+        `${battleId}:${turn}:${itemId}`;
+
+    const alreadyConsumed =
+        account.battleItemHistory.includes(
+            consumptionId
+        );
+
+    if (alreadyConsumed) {
+        return account;
+    }
+
+    if (
+        !Number.isInteger(account.inventory[itemId]) ||
+        account.inventory[itemId] <= 0
+    ) {
+        throw new Error(
+            "You do not own this item."
+        );
+    }
+
+    account.inventory[itemId]--;
+
+    account.battleItemHistory.push(
+        consumptionId
+    );
+
+    saveAccount(account);
+
+    return account;
+}
+
 module.exports = {
     getAccounts,
     findAccount,
     getAccount,
     saveAccount,
+
     createAccount,
     authenticateAccount,
+
     calculateWinRate,
-    getLeaderboard
+    getLeaderboard,
+
+    recordBattleResult,
+    consumeBattleItem
 };

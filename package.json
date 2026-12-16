@@ -6,10 +6,11 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node backend/testBattle.js && node backend/testAI.js",
+    "test": "node backend/testBattle.js && node backend/testAI.js && node backend/testPersistence.js",
     "test:battle": "node backend/testBattle.js",
-    "test:ai": "node backend/testAI.js"
-},
+    "test:ai": "node backend/testAI.js",
+    "test:persistence": "node backend/testPersistence.js"
+  },
   "author": "Payton Peckenpaugh",
   "license": "ISC",
   "dependencies": {

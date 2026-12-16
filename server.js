@@ -489,33 +489,40 @@ app.post(
 // ================================
 
 // Save account and log out
+// Save account and log out
 app.post("/api/logout", requireAuth, (req, res) => {
+
     try {
-        // Retrieve the current account
+
+        // Resolve and save any active battle first
+        forfeitPlayerBattle(req.username);
+
+        // Retrieve the latest account information
         const account = getAccount(
             req.username
         );
 
-        // Save account before logging out
+        // Confirm account data is saved
         saveAccount(account);
 
-        // Leaving an active battle counts as a forfeit
-        forfeitPlayerBattle(req.username);
-
-        // End the authentication session
+        // End the session only after saving succeeds
         deleteSession(req.token);
 
         res.json({
             success: true,
+
             message: "Account saved successfully."
         });
 
     } catch (error) {
+
         console.error(error);
 
         res.status(500).json({
             success: false,
-            message: "Unable to save account. Logout cancelled."
+
+            message:
+                "Unable to save account. Logout cancelled."
         });
     }
 });

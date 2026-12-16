@@ -7,7 +7,9 @@ const {
 } = require("./storage");
 
 const {
-    getAccount
+    getAccount,
+    recordBattleResult,
+    consumeBattleItem
 } = require("./accounts");
 
 const {
@@ -111,6 +113,105 @@ function getComputerInventory(difficulty) {
     }
 }
 
+// Save pending inventory consumption
+function savePendingBattleItems(battle) {
+
+    if (!Array.isArray(battle.pendingItems)) {
+        battle.pendingItems = [];
+    }
+
+    while (battle.pendingItems.length > 0) {
+
+        const item = battle.pendingItems[0];
+
+        consumeBattleItem(
+            item.username,
+            battle.id,
+            item.turn,
+            item.itemId
+        );
+
+        // Remove only after successful persistence
+        battle.pendingItems.shift();
+    }
+}
+
+// Save a completed battle's results
+function saveBattleResults(battle) {
+
+    // Save any outstanding item deductions first
+    savePendingBattleItems(battle);
+
+    if (battle.status !== "finished") {
+        return false;
+    }
+
+    if (battle.resultsSaved) {
+        return true;
+    }
+
+    const participantCount =
+        battle.mode === "computer" ? 1 : 2;
+
+    for (
+        let playerIndex = 0;
+        playerIndex < participantCount;
+        playerIndex++
+    ) {
+
+        const player = battle.players[playerIndex];
+
+        let outcome = "draw";
+
+        let reward = 0;
+
+        if (battle.winner !== null) {
+
+            if (battle.winner === playerIndex) {
+
+                outcome = "win";
+
+                reward = battle.reward;
+
+            } else {
+
+                outcome = "loss";
+            }
+        }
+
+        recordBattleResult(
+            player.username,
+            {
+                battleId: battle.id,
+
+                mode: battle.mode,
+
+                outcome: outcome,
+
+                reward: reward,
+
+                reason: battle.finishReason
+            }
+        );
+    }
+
+    battle.resultsSaved = true;
+
+    battle.updatedAt = Date.now();
+
+    return true;
+}
+
+// Retry outstanding account updates
+function flushBattlePersistence(battle) {
+
+    savePendingBattleItems(battle);
+
+    if (battle.status === "finished") {
+        saveBattleResults(battle);
+    }
+}
+
 // Start a new computer battle
 function startComputerBattle(
     username,
@@ -126,7 +227,22 @@ function startComputerBattle(
         );
     }
 
-    removeCompletedBattle(username);
+    function removeCompletedBattle(username) {
+
+    const battle = getPlayerBattle(username);
+
+    if (battle && battle.status === "finished") {
+
+        // Never discard unsaved results
+        flushBattlePersistence(battle);
+
+        battles.delete(battle.id);
+
+        playerBattles.delete(
+            username.toLowerCase()
+        );
+    }
+}
 
     const account = getAccount(username);
 
@@ -186,7 +302,7 @@ function startComputerBattle(
 
     battle.updatedAt = Date.now();
 
-    battle.resultsSaved = false;
+    battle.pendingItems = [];
 
     battle.equippedBackground =
         account.cosmetics.equippedBackground;
@@ -218,6 +334,7 @@ function getPlayerIndex(battle, username) {
 
 // Generate a safe battle response for the browser
 function getBattleState(battle, username) {
+
     const playerIndex = getPlayerIndex(
         battle,
         username
@@ -228,6 +345,11 @@ function getBattleState(battle, username) {
             "You are not participating in this battle."
         );
     }
+
+    // Retry any outstanding persistence operations
+    flushBattlePersistence(battle);
+
+    const account = getAccount(username);
 
     return {
         id: battle.id,
@@ -247,6 +369,8 @@ function getBattleState(battle, username) {
         reward: battle.reward,
 
         playerIndex: playerIndex,
+
+        currency: account.currency,
 
         equippedBackground:
             battle.equippedBackground || "default",
@@ -283,6 +407,7 @@ function submitComputerAction(
     action,
     expectedTurn
 ) {
+
     const battle = getBattle(battleId);
 
     if (!battle) {
@@ -298,6 +423,9 @@ function submitComputerAction(
             "You are not participating in this battle."
         );
     }
+
+    // Resolve outstanding persistence before another turn
+    flushBattlePersistence(battle);
 
     if (battle.status !== "active") {
         throw new Error(
@@ -322,7 +450,6 @@ function submitComputerAction(
         );
     }
 
-    // Validate the player's action before processing
     const validation = validateAction(
         battle,
         0,
@@ -331,6 +458,18 @@ function submitComputerAction(
 
     if (!validation.valid) {
         throw new Error(validation.message);
+    }
+
+    // Verify that the item still exists in permanent storage
+    if (action.type === "item") {
+
+        const account = getAccount(username);
+
+        if (account.inventory[action.itemId] <= 0) {
+            throw new Error(
+                "You no longer own this item."
+            );
+        }
     }
 
     // Computer chooses without seeing the player's action
@@ -358,7 +497,8 @@ function submitComputerAction(
         );
     }
 
-    // Submit player action
+    const completedTurn = battle.turn;
+
     const playerResult = submitAction(
         battle,
         0,
@@ -369,7 +509,6 @@ function submitComputerAction(
         throw new Error(playerResult.message);
     }
 
-    // Submit computer action and resolve the turn
     const computerResult = submitAction(
         battle,
         1,
@@ -377,12 +516,34 @@ function submitComputerAction(
     );
 
     if (!computerResult.valid) {
+
         battle.players[0].action = null;
 
         throw new Error(computerResult.message);
     }
 
+    // Record items that were actually used during this turn
+    battle.events.forEach(event => {
+
+        if (
+            event.type === "heal" &&
+            event.playerIndex === 0
+        ) {
+
+            battle.pendingItems.push({
+                username: username,
+
+                turn: completedTurn,
+
+                itemId: event.itemId
+            });
+        }
+    });
+
     battle.updatedAt = Date.now();
+
+    // Save consumed items and completed battle results
+    flushBattlePersistence(battle);
 
     return getBattleState(
         battle,
@@ -392,9 +553,10 @@ function submitComputerAction(
 
 // Forfeit a player's current battle
 function forfeitPlayerBattle(username) {
+
     const battle = getPlayerBattle(username);
 
-    if (!battle || battle.status !== "active") {
+    if (!battle) {
         return null;
     }
 
@@ -409,12 +571,25 @@ function forfeitPlayerBattle(username) {
         );
     }
 
+    if (battle.status !== "active") {
+
+        // Retry saving a previously completed battle
+        flushBattlePersistence(battle);
+
+        return null;
+    }
+
+    flushBattlePersistence(battle);
+
     forfeitBattle(
         battle,
         playerIndex
     );
 
     battle.updatedAt = Date.now();
+
+    // Permanently record the loss
+    flushBattlePersistence(battle);
 
     return getBattleState(
         battle,
@@ -432,5 +607,8 @@ module.exports = {
     getBattleState,
     submitComputerAction,
 
-    forfeitPlayerBattle
+    forfeitPlayerBattle,
+
+    saveBattleResults,
+    flushBattlePersistence
 };
