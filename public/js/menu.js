@@ -1,13 +1,13 @@
-const protectedContent = document.getElementById(
-    "protectedContent"
-);
+const protectedContent =
+    document.getElementById("protectedContent");
 
-const logoutButton = document.getElementById(
-    "logoutButton"
-);
+const logoutButton =
+    document.getElementById("logoutButton");
 
 async function initializeMenu() {
+
     try {
+
         const account = await loadAccount();
 
         if (!account) {
@@ -18,41 +18,55 @@ async function initializeMenu() {
 
         const data = await response.json();
 
-        const starter = data.starters.find(monster =>
-            monster.id === account.starter
+        const starter = data.starters.find(
+            monster => monster.id === account.starter
         );
 
-        document.getElementById("welcomeMessage")
-            .textContent = `Welcome, ${account.username}!`;
+        document.getElementById(
+            "welcomeMessage"
+        ).textContent =
+            `Welcome, ${account.username}!`;
 
-        document.getElementById("starterDisplay")
-            .textContent = starter
+        document.getElementById(
+            "starterDisplay"
+        ).textContent =
+            starter
                 ? `${starter.icon} ${starter.name}`
                 : account.starter;
 
-        document.getElementById("winsDisplay")
-            .textContent = account.statistics.wins;
+        document.getElementById(
+            "winsDisplay"
+        ).textContent =
+            account.statistics.wins;
 
-        document.getElementById("coinsDisplay")
-            .textContent = account.currency;
+        document.getElementById(
+            "coinsDisplay"
+        ).textContent =
+            account.currency;
 
-        document.getElementById("currencyDisplay")
-            .textContent = `🪙 ${account.currency}`;
+        document.getElementById(
+            "currencyDisplay"
+        ).textContent =
+            `🪙 ${account.currency}`;
 
         protectedContent.hidden = false;
 
     } catch (error) {
+
         console.error(error);
 
         if (getSessionToken()) {
+
             alert("Unable to load account information.");
         }
     }
 }
 
-logoutButton.addEventListener("click", logout);
+logoutButton.addEventListener(
+    "click",
+    logout
+);
 
-// Main menu navigation
 document.querySelectorAll(".menu-card")
     .forEach(button => {
 
@@ -62,15 +76,29 @@ document.querySelectorAll(".menu-card")
 
             switch (page) {
 
+                case "computer":
+
+                    window.location.href =
+                        "/battle.html";
+
+                    break;
+
                 case "account":
-                    window.location.href = "/account.html";
+
+                    window.location.href =
+                        "/account.html";
+
                     break;
 
                 case "leaderboard":
-                    window.location.href = "/leaderboard.html";
+
+                    window.location.href =
+                        "/leaderboard.html";
+
                     break;
 
                 default:
+
                     alert(
                         `${button.querySelector("strong").textContent} ` +
                         "will be implemented in a later phase."
@@ -79,5 +107,7 @@ document.querySelectorAll(".menu-card")
         });
     });
 
-// Refresh account information when the menu opens
-window.addEventListener("pageshow", initializeMenu);
+window.addEventListener(
+    "pageshow",
+    initializeMenu
+);

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Elemental Arena | Battle</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/battle.css">
+    <link rel="stylesheet" href="/css/animations.css">
+</head>
+
+<body>
+
+<div id="protectedContent" hidden>
+
+    <header class="topbar">
+
+        <div class="brand">Elemental Arena</div>
+
+        <div class="topbar-actions">
+
+            <span id="currencyDisplay">🪙 0</span>
+
+            <button id="menuButton" class="secondary-button">
+                Main Menu
+            </button>
+
+            <button id="logoutButton" class="danger-button">
+                Logout
+            </button>
+
+        </div>
+
+    </header>
+
+    <main class="battle-container">
+
+        <!-- Difficulty Selection -->
+
+        <section id="battleSetup">
+
+            <h1>⚔️ Computer Battle</h1>
+
+            <p class="muted-text">
+                Choose your difficulty and enter the arena.
+            </p>
+
+            <div class="difficulty-grid">
+
+                <button class="difficulty-card easy"
+                        data-difficulty="easy">
+
+                    <span class="difficulty-icon">🟢</span>
+
+                    <strong>Easy</strong>
+
+                    <span>Random attacks and basic combat.</span>
+
+                </button>
+
+                <button class="difficulty-card normal selected"
+                        data-difficulty="normal">
+
+                    <span class="difficulty-icon">🟡</span>
+
+                    <strong>Normal</strong>
+
+                    <span>Intelligent attacks and type awareness.</span>
+
+                </button>
+
+                <button class="difficulty-card hard"
+                        data-difficulty="hard">
+
+                    <span class="difficulty-icon">🔴</span>
+
+                    <strong>Hard</strong>
+
+                    <span>Strategic attacks, healing, and switching.</span>
+
+                </button>
+
+            </div>
+
+            <button id="startBattleButton" class="primary-button">
+                Enter Arena
+            </button>
+
+        </section>
+
+        <!-- Active Battle -->
+
+        <section id="battleScreen" hidden>
+
+            <div class="battle-heading">
+
+                <h1>Elemental Arena</h1>
+
+                <div class="battle-indicators">
+
+                    <span id="difficultyDisplay"></span>
+
+                    <span id="turnDisplay">Turn 1</span>
+
+                </div>
+
+            </div>
+
+            <div id="battleArena" class="battle-arena">
+
+                <!-- Opponent -->
+
+                <div class="fighter opponent-fighter">
+
+                    <div id="opponentInfo" class="fighter-info">
+
+                        <h2 id="opponentName">Computer</h2>
+
+                        <span id="opponentMonsterName"></span>
+
+                        <span id="opponentType"
+                              class="element-badge"></span>
+
+                        <div class="health-track">
+
+                            <div id="opponentHPBar"
+                                 class="health-fill"></div>
+
+                        </div>
+
+                        <span id="opponentHPText"></span>
+
+                        <div id="opponentTeam"
+                             class="team-indicators"></div>
+
+                    </div>
+
+                    <div id="opponentSprite"
+                         class="monster-sprite opponent-sprite">
+
+                        🔥
+
+                    </div>
+
+                    <div class="monster-platform"></div>
+
+                </div>
+
+                <!-- Player -->
+
+                <div class="fighter player-fighter">
+
+                    <div id="playerInfo" class="fighter-info">
+
+                        <h2 id="playerName">Player</h2>
+
+                        <span id="playerMonsterName"></span>
+
+                        <span id="playerType"
+                              class="element-badge"></span>
+
+                        <div class="health-track">
+
+                            <div id="playerHPBar"
+                                 class="health-fill"></div>
+
+                        </div>
+
+                        <span id="playerHPText"></span>
+
+                        <div id="playerTeam"
+                             class="team-indicators"></div>
+
+                    </div>
+
+                    <div id="playerSprite"
+                         class="monster-sprite player-sprite">
+
+                        💧
+
+                    </div>
+
+                    <div class="monster-platform"></div>
+
+                </div>
+
+            </div>
+
+            <div id="battleMessage" class="battle-message">
+
+                Choose your next action.
+
+            </div>
+
+            <!-- Battle Controls -->
+
+            <section id="battleControls" class="battle-controls">
+
+                <div class="action-tabs">
+
+                    <button class="action-tab selected"
+                            data-panel="attackPanel">
+
+                        ⚔️ Attack
+
+                    </button>
+
+                    <button class="action-tab"
+                            data-panel="switchPanel">
+
+                        🔄 Switch
+
+                    </button>
+
+                    <button class="action-tab"
+                            data-panel="itemPanel">
+
+                        🎒 Items
+
+                    </button>
+
+                </div>
+
+                <div id="attackPanel" class="action-panel">
+
+                    <div id="moveContainer" class="move-grid"></div>
+
+                </div>
+
+                <div id="switchPanel"
+                     class="action-panel" hidden>
+
+                    <div id="switchContainer"
+                         class="switch-grid"></div>
+
+                </div>
+
+                <div id="itemPanel"
+                     class="action-panel" hidden>
+
+                    <div id="itemContainer"
+                         class="item-grid"></div>
+
+                </div>
+
+                <button id="forfeitButton" class="danger-button">
+                    Forfeit Battle
+                </button>
+
+            </section>
+
+            <!-- Results -->
+
+            <section id="resultPanel"
+                     class="result-panel" hidden>
+
+                <div id="resultIcon" class="result-icon"></div>
+
+                <h2 id="resultTitle"></h2>
+
+                <p id="resultMessage"></p>
+
+                <div id="resultReward" class="result-reward"></div>
+
+                <div class="result-actions">
+
+                    <button id="rematchButton"
+                            class="primary-button">
+
+                        Battle Again
+
+                    </button>
+
+                    <button id="resultMenuButton"
+                            class="secondary-button">
+
+                        Main Menu
+
+                    </button>
+
+                </div>
+
+            </section>
+
+            <!-- Battle Log -->
+
+            <section class="content-panel battle-log-panel">
+
+                <h2>Battle Activity</h2>
+
+                <div id="battleLog" class="battle-log"
+                     role="log"></div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="/js/common.js"></script>
+<script src="/js/battle.js"></script>
+
+</body>
+</html>

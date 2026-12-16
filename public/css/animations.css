@@ -1,0 +1,208 @@
+/* ================================
+   PLAYER ATTACK
+================================ */
+
+@keyframes attackForward {
+
+    0% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-15px);
+    }
+
+    55% {
+        transform: translateX(65px) scale(1.12);
+    }
+
+    100% {
+        transform: translateX(0);
+    }
+}
+
+.attack-forward {
+    animation: attackForward 0.45s ease-in-out;
+}
+
+/* ================================
+   OPPONENT ATTACK
+================================ */
+
+@keyframes attackBackward {
+
+    0% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(15px);
+    }
+
+    55% {
+        transform: translateX(-65px) scale(1.12);
+    }
+
+    100% {
+        transform: translateX(0);
+    }
+}
+
+.attack-backward {
+    animation: attackBackward 0.45s ease-in-out;
+}
+
+/* ================================
+   DAMAGE FLASH
+================================ */
+
+@keyframes damageFlash {
+
+    0% {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    20% {
+        opacity: 0.3;
+        transform: translateX(-10px);
+    }
+
+    40% {
+        opacity: 1;
+        transform: translateX(10px);
+    }
+
+    60% {
+        opacity: 0.3;
+        transform: translateX(-7px);
+    }
+
+    80% {
+        opacity: 1;
+        transform: translateX(7px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.damage-flash {
+    animation: damageFlash 0.45s ease-in-out;
+}
+
+/* ================================
+   FAINTING
+================================ */
+
+@keyframes faintAnimation {
+
+    0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(65px) scale(0.65);
+    }
+}
+
+.faint-animation {
+    animation: faintAnimation 0.7s ease-in forwards;
+}
+
+.is-fainted {
+    opacity: 0;
+}
+
+/* ================================
+   SWITCH OUT
+================================ */
+
+@keyframes switchOut {
+
+    0% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(0.2);
+    }
+}
+
+.switch-out {
+    animation: switchOut 0.25s ease-in forwards;
+}
+
+/* ================================
+   SWITCH IN
+================================ */
+
+@keyframes switchIn {
+
+    0% {
+        opacity: 0;
+        transform: scale(0.2);
+    }
+
+    70% {
+        opacity: 1;
+        transform: scale(1.15);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.switch-in {
+    animation: switchIn 0.4s ease-out;
+}
+
+/* ================================
+   HEALING
+================================ */
+
+@keyframes healAnimation {
+
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.15);
+
+        filter: drop-shadow(
+            0 0 35px #4ade80
+        );
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+.heal-animation {
+    animation: healAnimation 0.65s ease-in-out;
+}
+
+/* ================================
+   ACCESSIBILITY
+================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .monster-sprite {
+        animation-duration: 0.01ms !important;
+    }
+
+    .health-fill {
+        transition-duration: 0.01ms !important;
+    }
+}
