@@ -190,11 +190,68 @@ function authenticateAccount(username, password) {
     return getAccount(account.username);
 }
 
+// Calculate a player's win percentage
+function calculateWinRate(wins, losses) {
+    const totalBattles = wins + losses;
+
+    if (totalBattles === 0) {
+        return 0;
+    }
+
+    return Number(
+        ((wins / totalBattles) * 100).toFixed(1)
+    );
+}
+
+// Generate the current leaderboard
+function getLeaderboard() {
+    const accounts = getAccounts();
+
+    const leaderboard = accounts.map(record => {
+        const account = getAccount(record.username);
+
+        const wins = account.statistics.wins;
+        const losses = account.statistics.losses;
+
+        return {
+            username: account.username,
+            starter: account.starter,
+            wins: wins,
+            losses: losses,
+            computerWins: account.statistics.computerWins,
+            pvpWins: account.statistics.pvpWins,
+            winRate: calculateWinRate(wins, losses)
+        };
+    });
+
+    // Sort by total wins, highest first
+    leaderboard.sort((a, b) => {
+        return b.wins - a.wins ||
+            a.username.localeCompare(b.username);
+    });
+
+    // Assign rankings
+    leaderboard.forEach((player, index) => {
+        if (
+            index > 0 &&
+            player.wins === leaderboard[index - 1].wins
+        ) {
+            player.rank = leaderboard[index - 1].rank;
+        } else {
+            player.rank = index + 1;
+        }
+    });
+
+    return leaderboard;
+}
+
 module.exports = {
     getAccounts,
     findAccount,
     getAccount,
     saveAccount,
     createAccount,
-    authenticateAccount
+    authenticateAccount,
+    calculateWinRate,
+    getLeaderboard
 };

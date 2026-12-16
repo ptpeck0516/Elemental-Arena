@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Elemental Arena | Leaderboards</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+    <div id="protectedContent" hidden>
+
+        <header class="topbar">
+
+            <div class="brand">
+                Elemental Arena
+            </div>
+
+            <div class="topbar-actions">
+
+                <span id="currencyDisplay">
+                    🪙 0
+                </span>
+
+                <button
+                    id="menuButton"
+                    class="secondary-button"
+                >
+                    Main Menu
+                </button>
+
+                <button
+                    id="logoutButton"
+                    class="danger-button"
+                >
+                    Logout
+                </button>
+
+            </div>
+
+        </header>
+
+        <main class="page-container">
+
+            <h1>🏆 Leaderboards</h1>
+
+            <p class="subtitle">
+                See how you rank against other trainers.
+            </p>
+
+            <section class="stats-grid leaderboard-summary">
+
+                <div class="stat-card">
+                    <span>Your Rank</span>
+                    <strong id="yourRank">---</strong>
+                </div>
+
+                <div class="stat-card">
+                    <span>Your Wins</span>
+                    <strong id="yourWins">0</strong>
+                </div>
+
+                <div class="stat-card">
+                    <span>Total Trainers</span>
+                    <strong id="totalTrainers">0</strong>
+                </div>
+
+            </section>
+
+            <section class="content-panel">
+
+                <div class="section-header">
+
+                    <div>
+                        <h2>Global Rankings</h2>
+
+                        <p class="muted-text">
+                            Combined computer and multiplayer victories.
+                        </p>
+                    </div>
+
+                    <button
+                        id="refreshButton"
+                        class="primary-button"
+                    >
+                        Refresh Rankings
+                    </button>
+
+                </div>
+
+                <div class="table-container">
+
+                    <table class="leaderboard-table">
+
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Trainer</th>
+                                <th>Starter</th>
+                                <th>Wins</th>
+                                <th>Losses</th>
+                                <th>Win Rate</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="leaderboardBody">
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="lastUpdated" class="muted-text">
+                    Loading rankings...
+                </p>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/leaderboard.js"></script>
+
+</body>
+</html>

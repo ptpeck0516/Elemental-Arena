@@ -15,6 +15,7 @@ async function initializeMenu() {
         }
 
         const response = await fetch("/api/starters");
+
         const data = await response.json();
 
         const starter = data.starters.find(monster =>
@@ -43,20 +44,40 @@ async function initializeMenu() {
     } catch (error) {
         console.error(error);
 
-        alert("Unable to load account information.");
+        if (getSessionToken()) {
+            alert("Unable to load account information.");
+        }
     }
 }
 
 logoutButton.addEventListener("click", logout);
 
+// Main menu navigation
 document.querySelectorAll(".menu-card")
     .forEach(button => {
+
         button.addEventListener("click", () => {
-            alert(
-                `${button.querySelector("strong").textContent} ` +
-                "will be implemented in a later phase."
-            );
+
+            const page = button.dataset.page;
+
+            switch (page) {
+
+                case "account":
+                    window.location.href = "/account.html";
+                    break;
+
+                case "leaderboard":
+                    window.location.href = "/leaderboard.html";
+                    break;
+
+                default:
+                    alert(
+                        `${button.querySelector("strong").textContent} ` +
+                        "will be implemented in a later phase."
+                    );
+            }
         });
     });
 
-initializeMenu();
+// Refresh account information when the menu opens
+window.addEventListener("pageshow", initializeMenu);

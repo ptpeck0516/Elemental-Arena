@@ -11,7 +11,9 @@ const {
     createAccount,
     authenticateAccount,
     getAccount,
-    saveAccount
+    saveAccount,
+    getLeaderboard,
+    calculateWinRate
 } = require("./backend/accounts");
 
 const {
@@ -64,6 +66,28 @@ app.get("/api/starters", (req, res) => {
         res.status(500).json({
             success: false,
             message: "Unable to load starter monsters."
+        });
+    }
+});
+
+// Get all monster definitions
+app.get("/api/monsters", requireAuth, (req, res) => {
+    try {
+        const monsters = readJSON(
+            path.join(DATA_DIR, "monsters.json")
+        );
+
+        res.json({
+            success: true,
+            monsters: monsters
+        });
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to load monsters."
         });
     }
 });
@@ -142,6 +166,8 @@ app.get("/api/account", requireAuth, (req, res) => {
     try {
         const account = getAccount(req.username);
 
+        res.set("Cache-Control", "no-store");
+
         res.json({
             success: true,
             account: account
@@ -151,6 +177,65 @@ app.get("/api/account", requireAuth, (req, res) => {
         res.status(500).json({
             success: false,
             message: "Unable to retrieve account."
+        });
+    }
+});
+
+// Get detailed account information
+app.get("/api/account/details", requireAuth, (req, res) => {
+    try {
+        const account = getAccount(req.username);
+
+        const leaderboard = getLeaderboard();
+
+        const player = leaderboard.find(entry =>
+            entry.username === account.username
+        );
+
+        const winRate = calculateWinRate(
+            account.statistics.wins,
+            account.statistics.losses
+        );
+
+        res.set("Cache-Control", "no-store");
+
+        res.json({
+            success: true,
+            account: account,
+            rank: player ? player.rank : null,
+            totalPlayers: leaderboard.length,
+            winRate: winRate
+        });
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to load account details."
+        });
+    }
+});
+
+// Get current leaderboard
+app.get("/api/leaderboard", requireAuth, (req, res) => {
+    try {
+        const leaderboard = getLeaderboard();
+
+        res.set("Cache-Control", "no-store");
+
+        res.json({
+            success: true,
+            leaderboard: leaderboard,
+            currentUsername: req.username
+        });
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to load leaderboard."
         });
     }
 });

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Elemental Arena | Account Details</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+    <div id="protectedContent" hidden>
+
+        <header class="topbar">
+
+            <div class="brand">
+                Elemental Arena
+            </div>
+
+            <div class="topbar-actions">
+
+                <span id="currencyDisplay">
+                    🪙 0
+                </span>
+
+                <button
+                    id="menuButton"
+                    class="secondary-button"
+                >
+                    Main Menu
+                </button>
+
+                <button
+                    id="logoutButton"
+                    class="danger-button"
+                >
+                    Logout
+                </button>
+
+            </div>
+
+        </header>
+
+        <main class="page-container">
+
+            <h1>Account Details</h1>
+
+            <p class="subtitle">
+                View your trainer profile and battle statistics.
+            </p>
+
+            <!-- Trainer profile -->
+
+            <section class="profile-banner">
+
+                <div class="profile-avatar">
+                    👤
+                </div>
+
+                <div class="profile-information">
+
+                    <h2 id="usernameDisplay">
+                        Trainer
+                    </h2>
+
+                    <p id="rankDisplay">
+                        Rank: ---
+                    </p>
+
+                    <p id="memberSince">
+                        Member since: ---
+                    </p>
+
+                </div>
+
+            </section>
+
+            <!-- Overall statistics -->
+
+            <h2 class="page-section-title">
+                Overall Statistics
+            </h2>
+
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <span>Total Wins</span>
+                    <strong id="totalWins">0</strong>
+                </div>
+
+                <div class="stat-card">
+                    <span>Total Losses</span>
+                    <strong id="totalLosses">0</strong>
+                </div>
+
+                <div class="stat-card">
+                    <span>Win Rate</span>
+                    <strong id="winRate">0%</strong>
+                </div>
+
+                <div class="stat-card">
+                    <span>Currency</span>
+                    <strong id="totalCurrency">0</strong>
+                </div>
+
+            </section>
+
+            <!-- Battle statistics -->
+
+            <h2 class="page-section-title">
+                Battle Statistics
+            </h2>
+
+            <section class="battle-stats-grid">
+
+                <article class="content-panel">
+
+                    <h2>⚔️ Computer Battles</h2>
+
+                    <div class="detail-row">
+                        <span>Wins</span>
+                        <strong id="computerWins">0</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Losses</span>
+                        <strong id="computerLosses">0</strong>
+                    </div>
+
+                </article>
+
+                <article class="content-panel">
+
+                    <h2>🌐 Multiplayer Battles</h2>
+
+                    <div class="detail-row">
+                        <span>Wins</span>
+                        <strong id="pvpWins">0</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Losses</span>
+                        <strong id="pvpLosses">0</strong>
+                    </div>
+
+                </article>
+
+            </section>
+
+            <!-- Starter monster -->
+
+            <h2 class="page-section-title">
+                Your Starter Monster
+            </h2>
+
+            <section
+                id="starterDetails"
+                class="content-panel"
+            ></section>
+
+            <!-- Current team -->
+
+            <h2 class="page-section-title">
+                Current Battle Team
+            </h2>
+
+            <section
+                id="teamContainer"
+                class="team-grid"
+            ></section>
+
+            <p id="ownedMonsterCount"></p>
+
+        </main>
+
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/account.js"></script>
+
+</body>
+</html>
