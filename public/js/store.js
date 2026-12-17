@@ -118,11 +118,7 @@ function createProductCard(product) {
         );
     }
 
-    const icon = createElement(
-        "div",
-        "product-icon",
-        product.icon
-    );
+    const icon = createArtwork(product, `product-icon store-artwork store-artwork-${selectedCategory}`);
 
     const name = createElement(
         "h3",
@@ -397,10 +393,7 @@ function openPurchaseDialog(product) {
     selectedProductCategory =
         selectedCategory;
 
-    setText(
-        "purchaseIcon",
-        product.icon
-    );
+    renderArtwork("purchaseIcon", product, `purchase-artwork purchase-artwork-${selectedProductCategory}`);
 
     setText(
         "purchaseName",

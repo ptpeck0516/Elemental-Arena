@@ -4,12 +4,13 @@
 <head>
     <meta charset="UTF-8">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Elemental Arena | Account Details</title>
 
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/artwork.css">
+    <link rel="stylesheet" href="/css/collection-artwork.css">
 </head>
 
 <body>
@@ -28,17 +29,11 @@
                     🪙 0
                 </span>
 
-                <button
-                    id="menuButton"
-                    class="secondary-button"
-                >
+                <button id="menuButton" class="secondary-button">
                     Main Menu
                 </button>
 
-                <button
-                    id="logoutButton"
-                    class="danger-button"
-                >
+                <button id="logoutButton" class="danger-button">
                     Logout
                 </button>
 
@@ -158,10 +153,7 @@
                 Your Starter Monster
             </h2>
 
-            <section
-                id="starterDetails"
-                class="content-panel"
-            ></section>
+            <section id="starterDetails" class="content-panel"></section>
 
             <!-- Current team -->
 
@@ -169,10 +161,7 @@
                 Current Battle Team
             </h2>
 
-            <section
-                id="teamContainer"
-                class="team-grid"
-            ></section>
+            <section id="teamContainer" class="team-grid"></section>
 
             <p id="ownedMonsterCount"></p>
 
@@ -181,7 +170,9 @@
     </div>
 
     <script src="/js/common.js"></script>
+    <script src="/js/artwork.js"></script>
     <script src="/js/account.js"></script>
 
 </body>
+
 </html>

@@ -234,13 +234,7 @@ function createTeamSlot(monsterId, index) {
     index === 0 ? "Slot 1 · Lead Monster" : `Slot ${index + 1}`,
   );
 
-  const icon = createElement(
-    "div",
-
-    "team-monster-icon",
-
-    monster.icon,
-  );
+  const icon = createArtwork(monster, "team-monster-icon inventory-team-artwork");
 
   const name = createElement(
     "h3",
@@ -452,13 +446,7 @@ function createMonsterCard(monster) {
     card.classList.add("selected-monster");
   }
 
-  const icon = createElement(
-    "div",
-
-    "collection-icon",
-
-    monster.icon,
-  );
+  const icon = createArtwork(monster, "collection-icon inventory-monster-artwork");
 
   const name = createElement(
     "h3",
@@ -610,13 +598,7 @@ function renderItems() {
     );
 
     card.append(
-      createElement(
-        "div",
-
-        "collection-icon",
-
-        item.icon,
-      ),
+      createArtwork(item, "collection-icon inventory-item-artwork"),
 
       createElement(
         "h3",
@@ -691,13 +673,7 @@ function renderCosmetics() {
       `cosmetic-preview preview-${cosmetic.id}`,
     );
 
-    const previewIcon = createElement(
-      "span",
-
-      "cosmetic-preview-icon",
-
-      cosmetic.icon,
-    );
+    const previewIcon = createArtwork(cosmetic, "inventory-arena-artwork");
 
     const previewName = createElement(
       "span",

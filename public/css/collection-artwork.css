@@ -1,0 +1,41 @@
+/* Phase 7.1.6d: account, inventory and store artwork */
+.account-profile-artwork,
+.account-team-artwork,
+.inventory-team-artwork,
+.inventory-monster-artwork,
+.inventory-item-artwork,
+.inventory-arena-artwork,
+.store-artwork,
+.purchase-artwork {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+.account-profile-artwork { width: 100%; height: 160px; }
+.account-team-artwork { width: 100%; height: 120px; }
+.inventory-team-artwork { width: 100%; height: 140px; }
+.inventory-monster-artwork, .store-artwork-monsters { width: 100%; height: 180px; }
+.inventory-item-artwork, .store-artwork-items { width: 100%; height: 150px; }
+.inventory-arena-artwork, .store-artwork-cosmetics { width: 100%; height: auto; aspect-ratio: 16 / 9; min-height: 0; border-radius: 10px; }
+.purchase-artwork { width: 100%; height: 140px; }
+.purchase-artwork-cosmetics { height: auto; aspect-ratio: 16 / 9; max-width: 320px; margin-inline: auto; }
+.account-profile-artwork .artwork-image,
+.account-team-artwork .artwork-image,
+.inventory-team-artwork .artwork-image,
+.inventory-monster-artwork .artwork-image,
+.inventory-item-artwork .artwork-image,
+.store-artwork .artwork-image,
+.purchase-artwork .artwork-image,
+.inventory-arena-artwork .artwork-image { width: 100%; height: 100%; object-fit: contain; }
+.inventory-arena-artwork .artwork-image,
+.store-artwork-cosmetics .artwork-image,
+.purchase-artwork-cosmetics .artwork-image { object-fit: cover; filter: none; }
+.cosmetic-preview:has(.inventory-arena-artwork) { padding: 10px; gap: 8px; }
+#starterDetails .starter-profile-icon { min-width: 0; }
+@media (max-width: 700px) {
+    .account-profile-artwork { height: 130px; }
+    .inventory-monster-artwork, .store-artwork-monsters { height: 150px; }
+}

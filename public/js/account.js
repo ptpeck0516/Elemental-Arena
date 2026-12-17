@@ -21,9 +21,7 @@ function displayStarter(monster) {
     container.innerHTML = `
         <div class="starter-profile ${monster.type.toLowerCase()}">
 
-            <div class="starter-profile-icon">
-                ${monster.icon}
-            </div>
+            <div class="starter-profile-icon"></div>
 
             <div class="starter-profile-info">
 
@@ -54,6 +52,7 @@ function displayStarter(monster) {
 
         </div>
     `;
+    renderArtwork(container.querySelector(".starter-profile-icon"), monster, "account-profile-artwork");
 }
 
 // Display the player's current team
@@ -90,9 +89,7 @@ function displayTeam(account, monsters) {
             );
 
             card.innerHTML = `
-                <span class="team-icon">
-                    ${monster.icon}
-                </span>
+                <div class="team-icon"></div>
 
                 <h3>${monster.name}</h3>
 
@@ -110,6 +107,7 @@ function displayTeam(account, monsters) {
                         : ''
                 }
             `;
+            renderArtwork(card.querySelector(".team-icon"), monster, "account-team-artwork");
         }
 
         container.appendChild(card);
