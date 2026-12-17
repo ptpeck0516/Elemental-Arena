@@ -64,6 +64,9 @@ document.querySelectorAll(".menu-card").forEach((button) => {
       case "store":
         window.location.href = "/store.html";
         break;
+      case "inventory":
+        window.location.href = "/inventory.html";
+        break;
 
       default:
         alert(

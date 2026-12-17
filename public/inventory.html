@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Elemental Arena | Inventory</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+
+    <link rel="stylesheet" href="/css/inventory.css">
+
+</head>
+
+<body>
+
+    <div id="protectedContent" hidden>
+
+        <header class="topbar">
+
+            <div class="brand">
+                ⚔️ Elemental Arena
+            </div>
+
+            <div class="topbar-actions">
+
+                <span id="currencyDisplay">
+                    🪙 0
+                </span>
+
+                <button id="menuButton" class="secondary-button">
+                    Main Menu
+                </button>
+
+                <button id="logoutButton" class="danger-button">
+                    Logout
+                </button>
+
+            </div>
+
+        </header>
+
+        <main class="inventory-container">
+
+            <section class="inventory-heading">
+
+                <h1>Your Inventory</h1>
+
+                <p class="muted-text">
+                    Manage your collection and prepare your battle team.
+                </p>
+
+            </section>
+
+            <!-- COLLECTION SUMMARY -->
+
+            <section class="inventory-summary">
+
+                <article class="summary-card">
+
+                    <span>🐉 Owned Monsters</span>
+
+                    <strong id="monsterCount">0</strong>
+
+                </article>
+
+                <article class="summary-card">
+
+                    <span>🧪 Battle Items</span>
+
+                    <strong id="itemCount">0</strong>
+
+                </article>
+
+                <article class="summary-card">
+
+                    <span>🎨 Arena Backgrounds</span>
+
+                    <strong id="cosmeticCount">0</strong>
+
+                </article>
+
+            </section>
+
+            <!-- CATEGORY NAVIGATION -->
+
+            <nav class="inventory-tabs" aria-label="Inventory categories">
+
+                <button class="inventory-tab active" data-panel="teamPanel" aria-pressed="true">
+                    ⚔️ Battle Team
+                </button>
+
+                <button class="inventory-tab" data-panel="itemsPanel" aria-pressed="false">
+                    🧪 Battle Items
+                </button>
+
+                <button class="inventory-tab" data-panel="cosmeticsPanel" aria-pressed="false">
+                    🎨 Backgrounds
+                </button>
+
+            </nav>
+
+            <div id="inventoryMessage" class="inventory-message" role="status" aria-live="polite" hidden></div>
+
+            <!-- BATTLE TEAM -->
+
+            <section id="teamPanel">
+
+                <div class="team-section">
+
+                    <div class="section-heading">
+
+                        <div>
+
+                            <h2>Active Battle Team</h2>
+
+                            <p class="muted-text">
+                                Select up to three monsters.
+                                Your first monster enters battle first.
+                            </p>
+
+                        </div>
+
+                        <strong id="teamCount">
+                            1 / 3
+                        </strong>
+
+                    </div>
+
+                    <div id="teamContainer" class="team-grid"></div>
+
+                    <div class="team-actions">
+
+                        <span id="teamStatus" class="muted-text">
+                            All changes saved.
+                        </span>
+
+                        <button id="resetTeamButton" class="secondary-button" disabled>
+                            Reset Changes
+                        </button>
+
+                        <button id="saveTeamButton" class="primary-button" disabled>
+                            Save Battle Team
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <section class="collection-section">
+
+                    <div class="section-heading">
+
+                        <div>
+
+                            <h2>Monster Collection</h2>
+
+                            <p class="muted-text">
+                                Add owned monsters to your active team.
+                            </p>
+
+                        </div>
+
+                        <button id="visitStoreButton" class="secondary-button">
+                            Visit Store
+                        </button>
+
+                    </div>
+
+                    <div id="monsterContainer" class="collection-grid"></div>
+
+                </section>
+
+            </section>
+
+            <!-- ITEM INVENTORY -->
+
+            <section id="itemsPanel" hidden>
+
+                <h2>Battle Items</h2>
+
+                <p class="muted-text">
+                    Healing items can be used during battle.
+                </p>
+
+                <div id="itemContainer" class="collection-grid"></div>
+
+            </section>
+
+            <!-- COSMETIC INVENTORY -->
+
+            <section id="cosmeticsPanel" hidden>
+
+                <h2>Owned Arena Backgrounds</h2>
+
+                <p class="muted-text">
+                    View the backgrounds in your collection.
+                </p>
+
+                <div id="cosmeticContainer" class="collection-grid"></div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="/js/common.js"></script>
+
+    <script src="/js/inventory.js"></script>
+
+</body>
+
+</html>

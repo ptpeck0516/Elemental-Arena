@@ -69,6 +69,11 @@ const {
     purchaseProduct
 } = require("./backend/store");
 
+const {
+    getInventoryState,
+    updateTeam
+} = require("./backend/inventory");
+
 // ================================
 // SERVER CONFIGURATION
 // ================================
@@ -587,6 +592,91 @@ app.post(
                 success: true,
 
                 battle: battle
+            });
+
+        } catch (error) {
+
+            console.error(error);
+
+            res.status(400).json({
+
+                success: false,
+
+                message: error.message
+            });
+        }
+    }
+);
+
+// ================================
+// GET INVENTORY
+// ================================
+
+app.get(
+    "/api/inventory",
+    requireAuth,
+    (req, res) => {
+
+        try {
+
+            const inventory = getInventoryState(
+                req.username
+            );
+
+            res.set(
+                "Cache-Control",
+                "no-store"
+            );
+
+            res.json({
+
+                success: true,
+
+                inventory
+            });
+
+        } catch (error) {
+
+            console.error(error);
+
+            res.status(400).json({
+
+                success: false,
+
+                message: error.message
+            });
+        }
+    }
+);
+
+// ================================
+// UPDATE BATTLE TEAM
+// ================================
+
+app.post(
+    "/api/inventory/team",
+    requireAuth,
+    (req, res) => {
+
+        try {
+
+            const { team } = req.body;
+
+            const inventory = updateTeam(
+
+                req.username,
+
+                team
+            );
+
+            res.json({
+
+                success: true,
+
+                message:
+                    "Your battle team has been saved!",
+
+                inventory
             });
 
         } catch (error) {

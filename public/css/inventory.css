@@ -1,0 +1,605 @@
+/* ================================
+   INVENTORY LAYOUT
+================================ */
+
+.inventory-container {
+  max-width: 1350px;
+
+  margin: 0 auto;
+
+  padding: 40px 24px;
+
+  font-size: 18px;
+}
+
+.inventory-heading {
+  margin-bottom: 30px;
+}
+
+.inventory-heading h1 {
+  font-size: 42px;
+
+  margin: 0 0 10px;
+}
+
+/* ================================
+   COLLECTION SUMMARY
+================================ */
+
+.inventory-summary {
+  display: grid;
+
+  grid-template-columns: repeat(3, 1fr);
+
+  gap: 20px;
+
+  margin-bottom: 30px;
+}
+
+.summary-card {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 12px;
+
+  padding: 25px;
+
+  background: var(--surface, #1e293b);
+
+  border: 2px solid #475569;
+
+  border-radius: 14px;
+
+  text-align: center;
+}
+
+.summary-card span {
+  font-size: 20px;
+
+  color: var(--muted, #94a3b8);
+}
+
+.summary-card strong {
+  font-size: 36px;
+
+  color: var(--primary, #f59e0b);
+}
+
+/* ================================
+   INVENTORY TABS
+================================ */
+
+.inventory-tabs {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 15px;
+
+  margin-bottom: 30px;
+}
+
+.inventory-tab {
+  flex: 1;
+
+  min-width: 180px;
+
+  padding: 18px;
+
+  font-size: 20px;
+
+  font-weight: bold;
+
+  background: var(--surface, #1e293b);
+
+  color: var(--text, #f1f5f9);
+
+  border: 2px solid #475569;
+
+  border-radius: 12px;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s,
+    border-color 0.2s,
+    background 0.2s;
+}
+
+.inventory-tab:hover {
+  border-color: #f59e0b;
+
+  transform: translateY(-2px);
+}
+
+.inventory-tab.active {
+  background: rgba(245, 158, 11, 0.15);
+
+  color: #f59e0b;
+
+  border-color: #f59e0b;
+}
+
+/* ================================
+   TEAM SECTION
+================================ */
+
+.team-section {
+  padding: 25px;
+
+  background: rgba(30, 41, 59, 0.5);
+
+  border: 2px solid #475569;
+
+  border-radius: 18px;
+
+  margin-bottom: 35px;
+}
+
+.section-heading {
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 20px;
+
+  margin-bottom: 25px;
+}
+
+.section-heading h2 {
+  font-size: 30px;
+
+  margin: 0 0 10px;
+}
+
+#teamCount {
+  font-size: 30px;
+
+  color: #f59e0b;
+}
+
+.team-grid {
+  display: grid;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  gap: 20px;
+}
+
+/* ================================
+   TEAM SLOTS
+================================ */
+
+.team-slot {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  gap: 12px;
+
+  padding: 20px;
+
+  min-height: 350px;
+
+  text-align: center;
+
+  background: var(--surface, #1e293b);
+
+  border: 2px solid #475569;
+
+  border-radius: 15px;
+}
+
+.team-slot.fire,
+.collection-card.fire {
+  border-color: #ef4444;
+}
+
+.team-slot.water,
+.collection-card.water {
+  border-color: #3b82f6;
+}
+
+.team-slot.grass,
+.collection-card.grass {
+  border-color: #22c55e;
+}
+
+.team-position {
+  font-size: 18px;
+
+  font-weight: bold;
+
+  color: #f59e0b;
+}
+
+.team-monster-icon {
+  font-size: 80px;
+
+  margin: 10px 0;
+}
+
+.team-slot h3 {
+  font-size: 25px;
+
+  margin: 0;
+}
+
+.team-monster-stats {
+  font-size: 18px;
+
+  line-height: 1.5;
+
+  color: var(--muted, #94a3b8);
+}
+
+.team-slot-controls {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  justify-content: center;
+
+  gap: 8px;
+
+  margin-top: auto;
+}
+
+.team-slot-controls button {
+  font-size: 18px;
+
+  padding: 10px 12px;
+}
+
+.team-slot > .danger-button {
+  width: 100%;
+
+  font-size: 18px;
+}
+
+/* ================================
+   EMPTY SLOTS
+================================ */
+
+.empty-slot {
+  justify-content: center;
+
+  border-style: dashed;
+
+  background: rgba(15, 23, 42, 0.4);
+}
+
+.empty-slot-icon {
+  font-size: 75px;
+
+  color: #64748b;
+}
+
+/* ================================
+   BADGES
+================================ */
+
+.starter-badge,
+.equipped-badge,
+.owned-badge,
+.quantity-badge {
+  display: inline-block;
+
+  padding: 10px 14px;
+
+  border-radius: 8px;
+
+  font-size: 18px;
+
+  font-weight: bold;
+}
+
+.starter-badge {
+  color: #fbbf24;
+
+  background: rgba(245, 158, 11, 0.15);
+
+  border: 1px solid #f59e0b;
+}
+
+.equipped-badge,
+.owned-badge,
+.quantity-badge {
+  color: #86efac;
+
+  background: rgba(34, 197, 94, 0.12);
+
+  border: 1px solid #22c55e;
+}
+
+/* ================================
+   TEAM SAVE CONTROLS
+================================ */
+
+.team-actions {
+  display: flex;
+
+  justify-content: flex-end;
+
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 15px;
+
+  margin-top: 25px;
+}
+
+#teamStatus {
+  margin-right: auto;
+
+  font-size: 18px;
+}
+
+#teamStatus.unsaved {
+  color: #fbbf24;
+
+  font-weight: bold;
+}
+
+.team-actions button {
+  font-size: 18px;
+}
+
+/* ================================
+   COLLECTION GRID
+================================ */
+
+.collection-grid {
+  display: grid;
+
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+
+  gap: 25px;
+
+  margin-top: 25px;
+}
+
+.collection-card {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 15px;
+
+  padding: 25px;
+
+  background: var(--surface, #1e293b);
+
+  border: 2px solid #475569;
+
+  border-radius: 16px;
+
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+
+.collection-card:hover {
+  transform: translateY(-4px);
+
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+}
+
+.collection-card.selected-monster {
+  box-shadow: 0 0 15px rgba(245, 158, 11, 0.2);
+}
+
+.collection-icon {
+  display: grid;
+
+  place-items: center;
+
+  min-height: 140px;
+
+  background: rgba(15, 23, 42, 0.6);
+
+  border-radius: 12px;
+
+  font-size: 80px;
+}
+
+.collection-card h3 {
+  font-size: 26px;
+
+  margin: 0;
+}
+
+.collection-description {
+  font-size: 18px;
+
+  line-height: 1.6;
+
+  color: var(--muted, #94a3b8);
+
+  margin: 0;
+}
+
+/* ================================
+   MONSTER STATISTICS
+================================ */
+
+.collection-stats {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+}
+
+.collection-stats span {
+  padding: 8px 12px;
+
+  background: var(--surface-light, #334155);
+
+  border-radius: 8px;
+
+  font-size: 18px;
+}
+
+.collection-stats .element-badge {
+  color: var(--element-color, #f59e0b);
+
+  font-weight: bold;
+}
+
+.collection-moves {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 10px;
+
+  padding: 15px;
+
+  background: rgba(15, 23, 42, 0.5);
+
+  border-radius: 10px;
+
+  font-size: 18px;
+}
+
+.collection-moves span {
+  color: var(--muted, #94a3b8);
+
+  line-height: 1.4;
+}
+
+.collection-button {
+  width: 100%;
+
+  margin-top: auto;
+
+  font-size: 18px;
+}
+
+.on-team-button {
+  background: rgba(34, 197, 94, 0.15);
+
+  color: #86efac;
+
+  border: 1px solid #22c55e;
+}
+
+/* ================================
+   COSMETIC PREVIEWS
+================================ */
+
+.cosmetic-volcano .collection-icon {
+  background: linear-gradient(135deg, #450a0a, #c2410c);
+}
+
+.cosmetic-ocean .collection-icon {
+  background: linear-gradient(135deg, #172554, #0891b2);
+}
+
+.cosmetic-forest .collection-icon {
+  background: linear-gradient(135deg, #052e16, #15803d);
+}
+
+/* ================================
+   STATUS MESSAGES
+================================ */
+
+.inventory-message {
+  padding: 18px;
+
+  margin-bottom: 25px;
+
+  border-radius: 10px;
+
+  font-size: 18px;
+
+  font-weight: bold;
+}
+
+.inventory-message.success {
+  color: #86efac;
+
+  background: rgba(34, 197, 94, 0.15);
+
+  border: 1px solid #22c55e;
+}
+
+.inventory-message.error {
+  color: #fca5a5;
+
+  background: rgba(239, 68, 68, 0.15);
+
+  border: 1px solid #ef4444;
+}
+
+/* ================================
+   RESPONSIVE DESIGN
+================================ */
+
+@media (max-width: 1000px) {
+  .team-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .team-slot {
+    min-height: 280px;
+  }
+}
+
+@media (max-width: 700px) {
+  .inventory-container {
+    padding: 25px 15px;
+  }
+
+  .inventory-heading h1 {
+    font-size: 34px;
+  }
+
+  .inventory-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .inventory-tab {
+    min-width: 100%;
+  }
+
+  .collection-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .team-actions {
+    flex-direction: column;
+
+    align-items: stretch;
+  }
+
+  .team-section {
+    padding: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collection-card,
+  .inventory-tab {
+    transition: none;
+  }
+
+  .collection-card:hover,
+  .inventory-tab:hover {
+    transform: none;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
