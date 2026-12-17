@@ -275,7 +275,7 @@ purchases, inventory management, and visual behavior.
 
 Hosting platform: Render
 
-Live application URL: Pending deployment
+Live application URL: https://elemental-arena-lgbi.onrender.com/
 
 ## Known Limitations
 
@@ -286,6 +286,10 @@ Live application URL: Pending deployment
 - Persistent account storage depends on the hosting
   environment's filesystem configuration.
 - The application is designed to run on a single server instance.
+- The application is hosted on Render's free tier.
+  Account data may be lost when the hosting instance
+  restarts or is redeployed because its filesystem
+  is ephemeral.
 
 ## Author
 
