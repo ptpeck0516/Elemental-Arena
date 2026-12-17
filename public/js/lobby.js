@@ -59,6 +59,8 @@ function setProcessing(value) {
 // ================================
 
 function renderPlayerCard(container, player, isHost) {
+  const signature = JSON.stringify([player ?? null, isHost]);
+  if (container.dataset.renderSignature === signature) return;
   container.replaceChildren();
 
   container.classList.remove("waiting-player");
@@ -81,6 +83,7 @@ function renderPlayerCard(container, player, isHost) {
     message.textContent = "Share your room code with a friend.";
 
     container.append(icon, title, message);
+    container.dataset.renderSignature = signature;
 
     return;
   }
@@ -107,16 +110,17 @@ function renderPlayerCard(container, player, isHost) {
 
   team.className = "lobby-team";
 
-  player.team.forEach((monster) => {
+  player.team.forEach((monster, index) => {
     const card = document.createElement("div");
 
     card.className = `lobby-monster ${monster.type.toLowerCase()}`;
 
-    const icon = document.createElement("span");
+    const icon = createArtwork(monster, "lobby-monster-artwork");
 
-    icon.className = "lobby-monster-icon";
-
-    icon.textContent = monster.icon;
+    const position = document.createElement("span");
+    position.className = "lobby-team-position";
+    position.textContent = index === 0 ? "Lead" : `Slot ${index + 1}`;
+    if (index === 0) card.classList.add("lead-monster");
 
     const monsterName = document.createElement("strong");
 
@@ -134,12 +138,13 @@ function renderPlayerCard(container, player, isHost) {
 
     speed.textContent = `Speed: ${monster.speed}`;
 
-    card.append(icon, monsterName, type, hp, speed);
+    card.append(position, icon, monsterName, type, hp, speed);
 
     team.appendChild(card);
   });
 
   container.append(badge, name, stats, teamTitle, team);
+  container.dataset.renderSignature = signature;
 }
 
 function enterMultiplayerBattle() {

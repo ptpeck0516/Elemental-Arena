@@ -333,3 +333,15 @@
         letter-spacing: 5px;
     }
 }
+/* Lobby artwork and team positions */
+.room-player-grid { grid-template-columns: minmax(0, 1fr) 70px minmax(0, 1fr); }
+.room-player-card { min-width: 0; }
+.lobby-monster { flex: 1 1 125px; min-width: 0; max-width: 210px; box-sizing: border-box; padding: 12px; font-size: 18px; overflow-wrap: anywhere; }
+.lobby-monster-artwork { display: flex; align-items: center; justify-content: center; width: 100%; height: 112px; }
+.lobby-monster-artwork .artwork-image { object-fit: contain; width: 100%; height: 100%; }
+.lobby-monster-artwork .artwork-fallback { font-size: 48px; }
+.lobby-team-position { font-size: 18px; font-weight: bold; color: var(--muted); }
+.lead-monster .lobby-team-position { color: var(--primary); }
+.lead-monster { box-shadow: inset 0 0 0 1px var(--primary); }
+@media (max-width: 850px) { .room-player-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 550px) { .lobby-monster { flex-basis: 135px; } }
