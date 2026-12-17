@@ -11,7 +11,8 @@ function initializeStorage() {
     const files = [
         "accounts.json",
         "monsters.json",
-        "items.json"
+        "items.json",
+        "cosmetics.json"
     ];
 
     for (const file of files) {

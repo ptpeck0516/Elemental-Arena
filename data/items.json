@@ -1,1 +1,20 @@
-[]
+[
+    {
+        "id": "potion",
+        "name": "Potion",
+        "icon": "🧪",
+        "description": "Restores up to 30 HP to your active monster.",
+        "type": "healing",
+        "healAmount": 30,
+        "price": 50
+    },
+    {
+        "id": "superPotion",
+        "name": "Super Potion",
+        "icon": "⚗️",
+        "description": "Restores up to 60 HP to your active monster.",
+        "type": "healing",
+        "healAmount": 60,
+        "price": 100
+    }
+]

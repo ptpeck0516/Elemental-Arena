@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Elemental Arena | Store</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+
+    <link rel="stylesheet" href="/css/store.css">
+
+</head>
+
+<body>
+
+    <div id="protectedContent" hidden>
+
+        <header class="topbar">
+
+            <div class="brand">
+                ⚔️ Elemental Arena
+            </div>
+
+            <div class="topbar-actions">
+
+                <span id="currencyDisplay">
+                    🪙 0
+                </span>
+
+                <button id="menuButton" class="secondary-button">
+                    Main Menu
+                </button>
+
+                <button id="logoutButton" class="danger-button">
+                    Logout
+                </button>
+
+            </div>
+
+        </header>
+
+        <main class="store-container">
+
+            <section class="store-heading">
+
+                <div>
+
+                    <h1>Elemental Store</h1>
+
+                    <p class="muted-text">
+                        Expand your collection and prepare for battle.
+                    </p>
+
+                </div>
+
+                <div class="store-balance">
+
+                    <span>Available Balance</span>
+
+                    <strong id="storeBalance">
+                        🪙 0
+                    </strong>
+
+                </div>
+
+            </section>
+
+            <nav class="store-tabs" aria-label="Store categories">
+
+                <button class="store-tab active" data-category="monsters" aria-pressed="true">
+                    🐉 Monsters
+                </button>
+
+                <button class="store-tab" data-category="items" aria-pressed="false">
+                    🧪 Items
+                </button>
+
+                <button class="store-tab" data-category="cosmetics" aria-pressed="false">
+                    🎨 Arena Backgrounds
+                </button>
+
+            </nav>
+
+            <section class="store-section">
+
+                <h2 id="categoryTitle">
+                    Available Monsters
+                </h2>
+
+                <p id="categoryDescription" class="muted-text">
+                    Discover new monsters for your collection.
+                </p>
+
+                <div id="storeMessage" class="store-message" role="status" aria-live="polite" hidden></div>
+
+                <div id="productContainer" class="product-grid"></div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <dialog id="purchaseDialog">
+
+        <form id="purchaseForm">
+
+            <h2>Confirm Purchase</h2>
+
+            <div id="purchaseIcon" class="purchase-icon"></div>
+
+            <h3 id="purchaseName"></h3>
+
+            <p id="purchaseDescription"></p>
+
+            <div id="quantityContainer" hidden>
+
+                <label for="purchaseQuantity">
+                    Quantity
+                </label>
+
+                <input id="purchaseQuantity" type="number" min="1" max="99" value="1" required>
+
+            </div>
+
+            <div class="purchase-summary">
+
+                <p>
+                    Total Cost:
+                    <strong id="purchaseCost"></strong>
+                </p>
+
+                <p>
+                    Remaining Balance:
+                    <strong id="remainingBalance"></strong>
+                </p>
+
+            </div>
+
+            <div class="dialog-actions">
+
+                <button id="cancelPurchaseButton" type="button" class="secondary-button">
+                    Cancel
+                </button>
+
+                <button id="confirmPurchaseButton" type="submit" class="primary-button">
+                    Confirm Purchase
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <script src="/js/common.js"></script>
+
+    <script src="/js/store.js"></script>
+
+</body>
+
+</html>

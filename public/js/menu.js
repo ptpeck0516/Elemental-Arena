@@ -52,26 +52,20 @@ document.querySelectorAll(".menu-card").forEach((button) => {
     switch (page) {
       case "computer":
         window.location.href = "/battle.html";
-
         break;
-
       case "pvp":
         window.location.href = "/lobby.html";
-
         break;
-
       case "account":
         window.location.href = "/account.html";
-
         break;
-
       case "leaderboard":
         window.location.href = "/leaderboard.html";
-
+      case "store":
+        window.location.href = "/store.html";
         break;
 
       default:
-        
         alert(
           `${button.querySelector("strong").textContent} ` +
             "will be implemented in a later phase.",

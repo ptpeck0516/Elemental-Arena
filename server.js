@@ -64,6 +64,11 @@ const {
     cleanupExpiredRooms
 } = require("./backend/multiplayer");
 
+const {
+    getStoreState,
+    purchaseProduct
+} = require("./backend/store");
+
 // ================================
 // SERVER CONFIGURATION
 // ================================
@@ -814,6 +819,114 @@ app.post(
                     room,
                     req.username
                 )
+            });
+
+        } catch (error) {
+
+            console.error(error);
+
+            res.status(400).json({
+
+                success: false,
+
+                message: error.message
+            });
+        }
+    }
+);
+
+// ================================
+// STORE CATALOG
+// ================================
+
+app.get(
+    "/api/store",
+    requireAuth,
+    (req, res) => {
+
+        try {
+
+            const store = getStoreState(
+                req.username
+            );
+
+            res.set(
+                "Cache-Control",
+                "no-store"
+            );
+
+            res.json({
+
+                success: true,
+
+                store
+            });
+
+        } catch (error) {
+
+            console.error(error);
+
+            res.status(400).json({
+
+                success: false,
+
+                message: error.message
+            });
+        }
+    }
+);
+
+// ================================
+// STORE PURCHASE
+// ================================
+
+app.post(
+    "/api/store/purchase",
+    requireAuth,
+    (req, res) => {
+
+        try {
+
+            const {
+                category,
+                productId,
+                quantity = 1
+            } = req.body;
+
+            const purchase = purchaseProduct(
+
+                req.username,
+
+                category,
+
+                productId,
+
+                quantity
+            );
+
+            const store = getStoreState(
+                req.username
+            );
+
+            res.json({
+
+                success: true,
+
+                message:
+                    `Successfully purchased ${purchase.product.name}!`,
+
+                purchase: {
+
+                    product: purchase.product,
+
+                    quantity: purchase.quantity,
+
+                    totalCost: purchase.totalCost,
+
+                    currency: purchase.currency
+                },
+
+                store
             });
 
         } catch (error) {

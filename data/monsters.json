@@ -4,35 +4,16 @@
         "name": "Emberfang",
         "type": "Fire",
         "icon": "🔥",
-        "description": "A fierce and fast monster with powerful fire attacks.",
+        "description": "A fiery creature with an aggressive fighting style.",
         "maxHP": 100,
         "speed": 65,
         "starter": true,
+        "price": 0,
         "moves": [
-            {
-                "name": "Ember",
-                "type": "Fire",
-                "power": 15,
-                "pp": 15
-            },
-            {
-                "name": "Flame Bite",
-                "type": "Fire",
-                "power": 25,
-                "pp": 10
-            },
-            {
-                "name": "Fire Blast",
-                "type": "Fire",
-                "power": 40,
-                "pp": 5
-            },
-            {
-                "name": "Scratch",
-                "type": "Normal",
-                "power": 10,
-                "pp": 20
-            }
+            { "name": "Ember", "type": "Fire", "power": 15, "pp": 15 },
+            { "name": "Flame Bite", "type": "Fire", "power": 25, "pp": 10 },
+            { "name": "Fire Blast", "type": "Fire", "power": 40, "pp": 5 },
+            { "name": "Scratch", "type": "Normal", "power": 10, "pp": 20 }
         ]
     },
     {
@@ -40,35 +21,16 @@
         "name": "Aquafin",
         "type": "Water",
         "icon": "💧",
-        "description": "A balanced aquatic monster with reliable water attacks.",
+        "description": "A balanced aquatic creature with powerful water attacks.",
         "maxHP": 110,
         "speed": 50,
         "starter": true,
+        "price": 0,
         "moves": [
-            {
-                "name": "Water Gun",
-                "type": "Water",
-                "power": 15,
-                "pp": 15
-            },
-            {
-                "name": "Aqua Tail",
-                "type": "Water",
-                "power": 25,
-                "pp": 10
-            },
-            {
-                "name": "Hydro Blast",
-                "type": "Water",
-                "power": 40,
-                "pp": 5
-            },
-            {
-                "name": "Tackle",
-                "type": "Normal",
-                "power": 10,
-                "pp": 20
-            }
+            { "name": "Water Gun", "type": "Water", "power": 15, "pp": 15 },
+            { "name": "Aqua Tail", "type": "Water", "power": 25, "pp": 10 },
+            { "name": "Hydro Blast", "type": "Water", "power": 40, "pp": 5 },
+            { "name": "Tackle", "type": "Normal", "power": 10, "pp": 20 }
         ]
     },
     {
@@ -76,35 +38,118 @@
         "name": "Thornling",
         "type": "Grass",
         "icon": "🌿",
-        "description": "A durable forest monster with high health and strong defenses.",
+        "description": "A durable woodland creature with powerful plant attacks.",
         "maxHP": 120,
         "speed": 40,
         "starter": true,
+        "price": 0,
         "moves": [
-            {
-                "name": "Leaf Strike",
-                "type": "Grass",
-                "power": 15,
-                "pp": 15
-            },
-            {
-                "name": "Vine Whip",
-                "type": "Grass",
-                "power": 25,
-                "pp": 10
-            },
-            {
-                "name": "Solar Burst",
-                "type": "Grass",
-                "power": 40,
-                "pp": 5
-            },
-            {
-                "name": "Tackle",
-                "type": "Normal",
-                "power": 10,
-                "pp": 20
-            }
+            { "name": "Leaf Strike", "type": "Grass", "power": 15, "pp": 15 },
+            { "name": "Vine Whip", "type": "Grass", "power": 25, "pp": 10 },
+            { "name": "Solar Burst", "type": "Grass", "power": 40, "pp": 5 },
+            { "name": "Tackle", "type": "Normal", "power": 10, "pp": 20 }
+        ]
+    },
+    {
+        "id": "cinderclaw",
+        "name": "Cinderclaw",
+        "type": "Fire",
+        "icon": "🐅",
+        "description": "A swift predator with burning claws and rapid attacks.",
+        "maxHP": 115,
+        "speed": 70,
+        "starter": false,
+        "price": 300,
+        "moves": [
+            { "name": "Spark Claw", "type": "Fire", "power": 20, "pp": 15 },
+            { "name": "Blazing Fang", "type": "Fire", "power": 30, "pp": 10 },
+            { "name": "Inferno Slash", "type": "Fire", "power": 45, "pp": 5 },
+            { "name": "Claw Strike", "type": "Normal", "power": 15, "pp": 20 }
+        ]
+    },
+    {
+        "id": "infernodon",
+        "name": "Infernodon",
+        "type": "Fire",
+        "icon": "🐉",
+        "description": "A massive fire dragon built to withstand powerful attacks.",
+        "maxHP": 140,
+        "speed": 45,
+        "starter": false,
+        "price": 500,
+        "moves": [
+            { "name": "Flame Breath", "type": "Fire", "power": 20, "pp": 15 },
+            { "name": "Lava Crush", "type": "Fire", "power": 35, "pp": 10 },
+            { "name": "Volcanic Fury", "type": "Fire", "power": 50, "pp": 5 },
+            { "name": "Tail Smash", "type": "Normal", "power": 20, "pp": 15 }
+        ]
+    },
+    {
+        "id": "tidefang",
+        "name": "Tidefang",
+        "type": "Water",
+        "icon": "🦈",
+        "description": "A fast aquatic hunter capable of devastating water attacks.",
+        "maxHP": 120,
+        "speed": 65,
+        "starter": false,
+        "price": 300,
+        "moves": [
+            { "name": "Water Fang", "type": "Water", "power": 20, "pp": 15 },
+            { "name": "Tidal Slash", "type": "Water", "power": 30, "pp": 10 },
+            { "name": "Riptide", "type": "Water", "power": 45, "pp": 5 },
+            { "name": "Bite", "type": "Normal", "power": 15, "pp": 20 }
+        ]
+    },
+    {
+        "id": "abysshell",
+        "name": "Abysshell",
+        "type": "Water",
+        "icon": "🐢",
+        "description": "A heavily armored ocean creature with exceptional endurance.",
+        "maxHP": 150,
+        "speed": 35,
+        "starter": false,
+        "price": 500,
+        "moves": [
+            { "name": "Bubble Burst", "type": "Water", "power": 20, "pp": 15 },
+            { "name": "Ocean Crash", "type": "Water", "power": 35, "pp": 10 },
+            { "name": "Abyssal Wave", "type": "Water", "power": 50, "pp": 5 },
+            { "name": "Shell Bash", "type": "Normal", "power": 20, "pp": 15 }
+        ]
+    },
+    {
+        "id": "vinefang",
+        "name": "Vinefang",
+        "type": "Grass",
+        "icon": "🐍",
+        "description": "An exceptionally fast forest serpent with razor-sharp vines.",
+        "maxHP": 110,
+        "speed": 75,
+        "starter": false,
+        "price": 300,
+        "moves": [
+            { "name": "Vine Strike", "type": "Grass", "power": 20, "pp": 15 },
+            { "name": "Thorn Fang", "type": "Grass", "power": 30, "pp": 10 },
+            { "name": "Jungle Fury", "type": "Grass", "power": 45, "pp": 5 },
+            { "name": "Quick Bite", "type": "Normal", "power": 15, "pp": 20 }
+        ]
+    },
+    {
+        "id": "oakguard",
+        "name": "Oakguard",
+        "type": "Grass",
+        "icon": "🌳",
+        "description": "An ancient forest guardian with enormous defensive strength.",
+        "maxHP": 160,
+        "speed": 30,
+        "starter": false,
+        "price": 500,
+        "moves": [
+            { "name": "Root Strike", "type": "Grass", "power": 20, "pp": 15 },
+            { "name": "Branch Crush", "type": "Grass", "power": 35, "pp": 10 },
+            { "name": "Nature's Wrath", "type": "Grass", "power": 50, "pp": 5 },
+            { "name": "Body Slam", "type": "Normal", "power": 20, "pp": 15 }
         ]
     }
 ]

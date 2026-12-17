@@ -1,0 +1,34 @@
+[
+    {
+        "id": "default",
+        "name": "Default Arena",
+        "icon": "⚔️",
+        "description": "The original Elemental Arena battlefield.",
+        "price": 0,
+        "default": true
+    },
+    {
+        "id": "volcano",
+        "name": "Volcanic Arena",
+        "icon": "🌋",
+        "description": "Battle among molten lava and volcanic mountains.",
+        "price": 200,
+        "default": false
+    },
+    {
+        "id": "ocean",
+        "name": "Ocean Arena",
+        "icon": "🌊",
+        "description": "Battle against a backdrop of crashing ocean waves.",
+        "price": 200,
+        "default": false
+    },
+    {
+        "id": "forest",
+        "name": "Forest Arena",
+        "icon": "🌲",
+        "description": "Battle deep within an ancient enchanted forest.",
+        "price": 200,
+        "default": false
+    }
+]
