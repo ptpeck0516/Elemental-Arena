@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Elemental Arena | Create Account</title>
 
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/artwork.css">
 </head>
 
 <body>
@@ -34,33 +35,18 @@
 
                 <label for="username">Username</label>
 
-                <input
-                    type="text"
-                    id="username"
-                    placeholder="Choose a username"
-                    autocomplete="username"
-                    maxlength="20"
-                >
+                <input type="text" id="username" placeholder="Choose a username" autocomplete="username" maxlength="20">
 
                 <label for="password">Password</label>
 
-                <input
-                    type="password"
-                    id="password"
-                    placeholder="Choose a password"
-                    autocomplete="new-password"
-                >
+                <input type="password" id="password" placeholder="Choose a password" autocomplete="new-password">
 
                 <label for="confirmPassword">
                     Confirm Password
                 </label>
 
-                <input
-                    type="password"
-                    id="confirmPassword"
-                    placeholder="Confirm your password"
-                    autocomplete="new-password"
-                >
+                <input type="password" id="confirmPassword" placeholder="Confirm your password"
+                    autocomplete="new-password">
 
                 <h2 class="section-title">
                     Choose Your Starter
@@ -71,10 +57,7 @@
                     your battle team.
                 </p>
 
-                <div
-                    id="starterContainer"
-                    class="starter-grid"
-                >
+                <div id="starterContainer" class="starter-grid">
                     Loading starter monsters...
                 </div>
 
@@ -82,18 +65,11 @@
                     No starter selected.
                 </p>
 
-                <button
-                    type="submit"
-                    class="primary-button"
-                >
+                <button type="submit" class="primary-button">
                     Create Account
                 </button>
 
-                <button
-                    type="button"
-                    id="backToLogin"
-                    class="secondary-button"
-                >
+                <button type="button" id="backToLogin" class="secondary-button">
                     Back to Login
                 </button>
 
@@ -103,7 +79,10 @@
 
     </main>
 
+    <script src="/js/common.js"></script>
+    <script src="/js/artwork.js"></script>
     <script src="/js/register.js"></script>
 
 </body>
+
 </html>
