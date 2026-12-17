@@ -10,11 +10,32 @@
         "starter": true,
         "price": 0,
         "moves": [
-            { "name": "Ember", "type": "Fire", "power": 15, "pp": 15 },
-            { "name": "Flame Bite", "type": "Fire", "power": 25, "pp": 10 },
-            { "name": "Fire Blast", "type": "Fire", "power": 40, "pp": 5 },
-            { "name": "Scratch", "type": "Normal", "power": 10, "pp": 20 }
-        ]
+            {
+                "name": "Ember",
+                "type": "Fire",
+                "power": 15,
+                "pp": 15
+            },
+            {
+                "name": "Flame Bite",
+                "type": "Fire",
+                "power": 25,
+                "pp": 10
+            },
+            {
+                "name": "Fire Blast",
+                "type": "Fire",
+                "power": 40,
+                "pp": 5
+            },
+            {
+                "name": "Scratch",
+                "type": "Normal",
+                "power": 10,
+                "pp": 20
+            }
+        ],
+        "image": "/images/monsters/emberfang.png"
     },
     {
         "id": "aquafin",
@@ -27,11 +48,32 @@
         "starter": true,
         "price": 0,
         "moves": [
-            { "name": "Water Gun", "type": "Water", "power": 15, "pp": 15 },
-            { "name": "Aqua Tail", "type": "Water", "power": 25, "pp": 10 },
-            { "name": "Hydro Blast", "type": "Water", "power": 40, "pp": 5 },
-            { "name": "Tackle", "type": "Normal", "power": 10, "pp": 20 }
-        ]
+            {
+                "name": "Water Gun",
+                "type": "Water",
+                "power": 15,
+                "pp": 15
+            },
+            {
+                "name": "Aqua Tail",
+                "type": "Water",
+                "power": 25,
+                "pp": 10
+            },
+            {
+                "name": "Hydro Blast",
+                "type": "Water",
+                "power": 40,
+                "pp": 5
+            },
+            {
+                "name": "Tackle",
+                "type": "Normal",
+                "power": 10,
+                "pp": 20
+            }
+        ],
+        "image": "/images/monsters/aquafin.png"
     },
     {
         "id": "thornling",
@@ -44,11 +86,32 @@
         "starter": true,
         "price": 0,
         "moves": [
-            { "name": "Leaf Strike", "type": "Grass", "power": 15, "pp": 15 },
-            { "name": "Vine Whip", "type": "Grass", "power": 25, "pp": 10 },
-            { "name": "Solar Burst", "type": "Grass", "power": 40, "pp": 5 },
-            { "name": "Tackle", "type": "Normal", "power": 10, "pp": 20 }
-        ]
+            {
+                "name": "Leaf Strike",
+                "type": "Grass",
+                "power": 15,
+                "pp": 15
+            },
+            {
+                "name": "Vine Whip",
+                "type": "Grass",
+                "power": 25,
+                "pp": 10
+            },
+            {
+                "name": "Solar Burst",
+                "type": "Grass",
+                "power": 40,
+                "pp": 5
+            },
+            {
+                "name": "Tackle",
+                "type": "Normal",
+                "power": 10,
+                "pp": 20
+            }
+        ],
+        "image": "/images/monsters/thornling.png"
     },
     {
         "id": "cinderclaw",
@@ -61,11 +124,32 @@
         "starter": false,
         "price": 300,
         "moves": [
-            { "name": "Spark Claw", "type": "Fire", "power": 20, "pp": 15 },
-            { "name": "Blazing Fang", "type": "Fire", "power": 30, "pp": 10 },
-            { "name": "Inferno Slash", "type": "Fire", "power": 45, "pp": 5 },
-            { "name": "Claw Strike", "type": "Normal", "power": 15, "pp": 20 }
-        ]
+            {
+                "name": "Spark Claw",
+                "type": "Fire",
+                "power": 20,
+                "pp": 15
+            },
+            {
+                "name": "Blazing Fang",
+                "type": "Fire",
+                "power": 30,
+                "pp": 10
+            },
+            {
+                "name": "Inferno Slash",
+                "type": "Fire",
+                "power": 45,
+                "pp": 5
+            },
+            {
+                "name": "Claw Strike",
+                "type": "Normal",
+                "power": 15,
+                "pp": 20
+            }
+        ],
+        "image": "/images/monsters/cinderclaw.png"
     },
     {
         "id": "infernodon",
@@ -78,11 +162,32 @@
         "starter": false,
         "price": 500,
         "moves": [
-            { "name": "Flame Breath", "type": "Fire", "power": 20, "pp": 15 },
-            { "name": "Lava Crush", "type": "Fire", "power": 35, "pp": 10 },
-            { "name": "Volcanic Fury", "type": "Fire", "power": 50, "pp": 5 },
-            { "name": "Tail Smash", "type": "Normal", "power": 20, "pp": 15 }
-        ]
+            {
+                "name": "Flame Breath",
+                "type": "Fire",
+                "power": 20,
+                "pp": 15
+            },
+            {
+                "name": "Lava Crush",
+                "type": "Fire",
+                "power": 35,
+                "pp": 10
+            },
+            {
+                "name": "Volcanic Fury",
+                "type": "Fire",
+                "power": 50,
+                "pp": 5
+            },
+            {
+                "name": "Tail Smash",
+                "type": "Normal",
+                "power": 20,
+                "pp": 15
+            }
+        ],
+        "image": "/images/monsters/infernodon.png"
     },
     {
         "id": "tidefang",
@@ -95,11 +200,32 @@
         "starter": false,
         "price": 300,
         "moves": [
-            { "name": "Water Fang", "type": "Water", "power": 20, "pp": 15 },
-            { "name": "Tidal Slash", "type": "Water", "power": 30, "pp": 10 },
-            { "name": "Riptide", "type": "Water", "power": 45, "pp": 5 },
-            { "name": "Bite", "type": "Normal", "power": 15, "pp": 20 }
-        ]
+            {
+                "name": "Water Fang",
+                "type": "Water",
+                "power": 20,
+                "pp": 15
+            },
+            {
+                "name": "Tidal Slash",
+                "type": "Water",
+                "power": 30,
+                "pp": 10
+            },
+            {
+                "name": "Riptide",
+                "type": "Water",
+                "power": 45,
+                "pp": 5
+            },
+            {
+                "name": "Bite",
+                "type": "Normal",
+                "power": 15,
+                "pp": 20
+            }
+        ],
+        "image": "/images/monsters/tidefang.png"
     },
     {
         "id": "abysshell",
@@ -112,11 +238,32 @@
         "starter": false,
         "price": 500,
         "moves": [
-            { "name": "Bubble Burst", "type": "Water", "power": 20, "pp": 15 },
-            { "name": "Ocean Crash", "type": "Water", "power": 35, "pp": 10 },
-            { "name": "Abyssal Wave", "type": "Water", "power": 50, "pp": 5 },
-            { "name": "Shell Bash", "type": "Normal", "power": 20, "pp": 15 }
-        ]
+            {
+                "name": "Bubble Burst",
+                "type": "Water",
+                "power": 20,
+                "pp": 15
+            },
+            {
+                "name": "Ocean Crash",
+                "type": "Water",
+                "power": 35,
+                "pp": 10
+            },
+            {
+                "name": "Abyssal Wave",
+                "type": "Water",
+                "power": 50,
+                "pp": 5
+            },
+            {
+                "name": "Shell Bash",
+                "type": "Normal",
+                "power": 20,
+                "pp": 15
+            }
+        ],
+        "image": "/images/monsters/abysshell.png"
     },
     {
         "id": "vinefang",
@@ -129,11 +276,32 @@
         "starter": false,
         "price": 300,
         "moves": [
-            { "name": "Vine Strike", "type": "Grass", "power": 20, "pp": 15 },
-            { "name": "Thorn Fang", "type": "Grass", "power": 30, "pp": 10 },
-            { "name": "Jungle Fury", "type": "Grass", "power": 45, "pp": 5 },
-            { "name": "Quick Bite", "type": "Normal", "power": 15, "pp": 20 }
-        ]
+            {
+                "name": "Vine Strike",
+                "type": "Grass",
+                "power": 20,
+                "pp": 15
+            },
+            {
+                "name": "Thorn Fang",
+                "type": "Grass",
+                "power": 30,
+                "pp": 10
+            },
+            {
+                "name": "Jungle Fury",
+                "type": "Grass",
+                "power": 45,
+                "pp": 5
+            },
+            {
+                "name": "Quick Bite",
+                "type": "Normal",
+                "power": 15,
+                "pp": 20
+            }
+        ],
+        "image": "/images/monsters/vinefang.png"
     },
     {
         "id": "oakguard",
@@ -146,10 +314,31 @@
         "starter": false,
         "price": 500,
         "moves": [
-            { "name": "Root Strike", "type": "Grass", "power": 20, "pp": 15 },
-            { "name": "Branch Crush", "type": "Grass", "power": 35, "pp": 10 },
-            { "name": "Nature's Wrath", "type": "Grass", "power": 50, "pp": 5 },
-            { "name": "Body Slam", "type": "Normal", "power": 20, "pp": 15 }
-        ]
+            {
+                "name": "Root Strike",
+                "type": "Grass",
+                "power": 20,
+                "pp": 15
+            },
+            {
+                "name": "Branch Crush",
+                "type": "Grass",
+                "power": 35,
+                "pp": 10
+            },
+            {
+                "name": "Nature's Wrath",
+                "type": "Grass",
+                "power": 50,
+                "pp": 5
+            },
+            {
+                "name": "Body Slam",
+                "type": "Normal",
+                "power": 20,
+                "pp": 15
+            }
+        ],
+        "image": "/images/monsters/oakguard.png"
     }
 ]

@@ -391,7 +391,8 @@ function getLobbyPlayerInformation(player) {
             icon: monster.icon,
             type: monster.type,
             maxHP: monster.maxHP,
-            speed: monster.speed
+            speed: monster.speed,
+            image: monster.image || null,
         };
 
     }).filter(Boolean);

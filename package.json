@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node backend/testBattle.js && node backend/testAI.js && node backend/testPersistence.js && node backend/testMultiplayer.js && node backend/testPvP.js && node backend/testDisconnect.js && node backend/testStore.js && node backend/testInventory.js && node backend/testCosmetics.js",
+    "test": "node backend/testBattle.js && node backend/testAI.js && node backend/testPersistence.js && node backend/testMultiplayer.js && node backend/testPvP.js && node backend/testDisconnect.js && node backend/testStore.js && node backend/testInventory.js && node backend/testCosmetics.js && node backend/testArtwork.js",
     "test:battle": "node backend/testBattle.js",
     "test:ai": "node backend/testAI.js",
     "test:persistence": "node backend/testPersistence.js",
@@ -15,7 +15,8 @@
     "test:disconnect": "node backend/testDisconnect.js",
     "test:store": "node backend/testStore.js",
     "test:inventory": "node backend/testInventory.js",
-    "test:cosmetics": "node backend/testCosmetics.js"
+    "test:cosmetics": "node backend/testCosmetics.js",
+    "test:artwork": "node backend/testArtwork.js"
 },
   "author": "Payton Peckenpaugh",
   "license": "ISC",

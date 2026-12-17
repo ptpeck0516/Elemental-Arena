@@ -51,6 +51,7 @@ function createBattleMonster(monster) {
         name: monster.name,
         type: monster.type,
         icon: monster.icon,
+        image: monster.image || null,
 
         maxHP: monster.maxHP,
         hp: monster.maxHP,
