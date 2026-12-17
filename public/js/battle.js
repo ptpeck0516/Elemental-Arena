@@ -774,14 +774,54 @@ function showConnectionRestored() {
   renderMultiplayerStatus();
 }
 
+// ================================
+// APPLY ARENA BACKGROUND
+// ================================
+
+function applyArenaBackground(backgroundId) {
+
+    const arena = document.getElementById(
+        "battleArena"
+    );
+
+    if (!arena) {
+
+        return;
+    }
+
+    const validBackgrounds = [
+
+        "default",
+
+        "volcano",
+
+        "ocean",
+
+        "forest"
+    ];
+
+    const selectedBackground =
+
+        validBackgrounds.includes(backgroundId)
+
+            ? backgroundId
+
+            : "default";
+
+    arena.dataset.background =
+        selectedBackground;
+}
+
 function renderBattle() {
   if (!battle) {
     return;
   }
-
   if (Number.isInteger(battle.currency)) {
     setText("currencyDisplay", `🪙 ${battle.currency}`);
   }
+  applyArenaBackground(
+    battle.equippedBackground
+);
 
   battleSetup.hidden = true;
 

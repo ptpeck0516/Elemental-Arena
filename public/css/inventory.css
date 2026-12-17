@@ -603,3 +603,214 @@
 [hidden] {
   display: none !important;
 }
+
+/* ================================
+   EQUIPPED BACKGROUND PANEL
+================================ */
+
+.equipped-background-panel {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 12px;
+
+    padding: 25px;
+
+    margin-bottom: 25px;
+
+    background: rgba(245, 158, 11, 0.08);
+
+    border: 2px solid #f59e0b;
+
+    border-radius: 15px;
+}
+
+.equipped-background-panel span {
+
+    font-size: 18px;
+
+    color: var(--muted, #94a3b8);
+}
+
+.equipped-background-panel strong {
+
+    font-size: 30px;
+
+    color: #fbbf24;
+}
+
+/* ================================
+   COSMETIC CARDS
+================================ */
+
+.cosmetic-card {
+
+    position: relative;
+}
+
+.cosmetic-card.equipped-cosmetic {
+
+    border-color: #f59e0b;
+
+    box-shadow:
+
+        0 0 20px rgba(245, 158, 11, 0.25);
+}
+
+.cosmetic-preview {
+
+    position: relative;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 15px;
+
+    min-height: 200px;
+
+    padding: 20px;
+
+    border-radius: 12px;
+
+    overflow: hidden;
+
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.cosmetic-preview-icon {
+
+    font-size: 85px;
+
+    filter:
+
+        drop-shadow(0 5px 10px rgba(0, 0, 0, 0.4));
+}
+
+.cosmetic-preview-name {
+
+    font-size: 20px;
+
+    font-weight: bold;
+
+    color: #f8fafc;
+
+    text-shadow:
+
+        0 2px 5px rgba(0, 0, 0, 0.8);
+}
+
+/* ================================
+   DEFAULT ARENA
+================================ */
+
+.preview-default {
+
+    background:
+
+        radial-gradient(
+            ellipse at bottom,
+            #475569,
+            transparent 70%
+        ),
+
+        linear-gradient(
+            180deg,
+            #0f172a,
+            #334155
+        );
+}
+
+/* ================================
+   VOLCANIC ARENA
+================================ */
+
+.preview-volcano {
+
+    background:
+
+        radial-gradient(
+            ellipse at bottom,
+            #f97316,
+            transparent 55%
+        ),
+
+        linear-gradient(
+            180deg,
+            #450a0a,
+            #7f1d1d,
+            #c2410c
+        );
+}
+
+/* ================================
+   OCEAN ARENA
+================================ */
+
+.preview-ocean {
+
+    background:
+
+        radial-gradient(
+            ellipse at bottom,
+            #22d3ee,
+            transparent 65%
+        ),
+
+        linear-gradient(
+            180deg,
+            #172554,
+            #1d4ed8,
+            #0891b2
+        );
+}
+
+/* ================================
+   FOREST ARENA
+================================ */
+
+.preview-forest {
+
+    background:
+
+        radial-gradient(
+            ellipse at bottom,
+            #65a30d,
+            transparent 65%
+        ),
+
+        linear-gradient(
+            180deg,
+            #052e16,
+            #14532d,
+            #166534
+        );
+}
+
+/* ================================
+   EQUIPMENT BUTTONS
+================================ */
+
+.cosmetic-equip-button {
+
+    margin-top: auto;
+
+    font-size: 18px;
+}
+
+.cosmetic-card .equipped-badge {
+
+    text-align: center;
+
+    border-color: #f59e0b;
+
+    color: #fbbf24;
+
+    background: rgba(245, 158, 11, 0.12);
+}

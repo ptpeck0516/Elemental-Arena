@@ -74,6 +74,10 @@ const {
     updateTeam
 } = require("./backend/inventory");
 
+const {
+    equipBackground
+} = require("./backend/cosmetics");
+
 // ================================
 // SERVER CONFIGURATION
 // ================================
@@ -677,6 +681,54 @@ app.post(
                     "Your battle team has been saved!",
 
                 inventory
+            });
+
+        } catch (error) {
+
+            console.error(error);
+
+            res.status(400).json({
+
+                success: false,
+
+                message: error.message
+            });
+        }
+    }
+);
+
+// ================================
+// EQUIP ARENA BACKGROUND
+// ================================
+
+app.post(
+    "/api/inventory/cosmetics/equip",
+    requireAuth,
+    (req, res) => {
+
+        try {
+
+            const { cosmeticId } = req.body;
+
+            const result = equipBackground(
+
+                req.username,
+
+                cosmeticId
+            );
+
+            res.json({
+
+                success: true,
+
+                message:
+                    `${result.cosmetic.name} equipped!`,
+
+                equippedBackground:
+                    result.equippedBackground,
+
+                inventory:
+                    result.inventory
             });
 
         } catch (error) {

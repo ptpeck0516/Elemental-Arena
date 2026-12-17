@@ -48,32 +48,35 @@ logoutButton.addEventListener("click", logout);
 document.querySelectorAll(".menu-card").forEach((button) => {
   button.addEventListener("click", () => {
     const page = button.dataset.page;
+  switch (page) {
 
-    switch (page) {
-      case "computer":
+    case "computer":
         window.location.href = "/battle.html";
         break;
-      case "pvp":
+
+    case "pvp":
         window.location.href = "/lobby.html";
         break;
-      case "account":
+
+    case "leaderboard":
+        window.location.href = "/leaderboard.html";
+        break;
+
+    case "account":
         window.location.href = "/account.html";
         break;
-      case "leaderboard":
-        window.location.href = "/leaderboard.html";
-      case "store":
-        window.location.href = "/store.html";
-        break;
-      case "inventory":
+
+    case "inventory":
         window.location.href = "/inventory.html";
         break;
 
-      default:
-        alert(
-          `${button.querySelector("strong").textContent} ` +
-            "will be implemented in a later phase.",
-        );
-    }
+    case "store":
+        window.location.href = "/store.html";
+        break;
+
+    default:
+        alert("Invalid menu option.");
+}
   });
 });
 

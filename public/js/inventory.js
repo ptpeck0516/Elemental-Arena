@@ -4,6 +4,8 @@ let draftTeam = [];
 
 let activePanel = "teamPanel";
 
+let equippingBackground = false;
+
 let savingTeam = false;
 
 let loadingInventory = false;
@@ -77,7 +79,9 @@ function hasUnsavedChanges() {
 }
 
 function canEditTeam() {
-  return inventory && !inventory.inBattle && !savingTeam;
+  return (
+    inventory && !inventory.inBattle && !savingTeam && !equippingBackground
+  );
 }
 
 function getMonster(monsterId) {
@@ -662,21 +666,55 @@ function renderCosmetics() {
 
   container.replaceChildren();
 
+  const equipped = inventory.cosmetics.find((cosmetic) => cosmetic.equipped);
+
+  setText(
+    "equippedBackgroundName",
+
+    equipped?.name || "Default Arena",
+  );
+
   inventory.cosmetics.forEach((cosmetic) => {
     const card = createElement(
       "article",
 
-      `collection-card cosmetic-${cosmetic.id}`,
+      `collection-card cosmetic-card cosmetic-${cosmetic.id}`,
+    );
+
+    if (cosmetic.equipped) {
+      card.classList.add("equipped-cosmetic");
+    }
+
+    const preview = createElement(
+      "div",
+
+      `cosmetic-preview preview-${cosmetic.id}`,
+    );
+
+    const previewIcon = createElement(
+      "span",
+
+      "cosmetic-preview-icon",
+
+      cosmetic.icon,
+    );
+
+    const previewName = createElement(
+      "span",
+
+      "cosmetic-preview-name",
+
+      cosmetic.name,
+    );
+
+    preview.append(
+      previewIcon,
+
+      previewName,
     );
 
     card.append(
-      createElement(
-        "div",
-
-        "collection-icon",
-
-        cosmetic.icon,
-      ),
+      preview,
 
       createElement(
         "h3",
@@ -693,18 +731,143 @@ function renderCosmetics() {
 
         cosmetic.description,
       ),
-
-      createElement(
-        "span",
-
-        cosmetic.equipped ? "equipped-badge" : "owned-badge",
-
-        cosmetic.equipped ? "✓ Currently Equipped" : "✓ Owned",
-      ),
     );
+
+    const badge = createElement(
+      "span",
+
+      cosmetic.equipped ? "equipped-badge" : "owned-badge",
+
+      cosmetic.equipped ? "✓ Currently Equipped" : "✓ Owned",
+    );
+
+    card.append(badge);
+
+    const button = createButton(
+      cosmetic.equipped ? "Equipped" : "Equip Background",
+
+      "primary-button collection-button cosmetic-equip-button",
+
+      () => equipCosmetic(cosmetic.id),
+    );
+
+    button.disabled =
+      cosmetic.equipped ||
+      inventory.inBattle ||
+      savingTeam ||
+      equippingBackground;
+
+    if (cosmetic.equipped) {
+      button.classList.add("on-team-button");
+    }
+
+    if (inventory.inBattle && !cosmetic.equipped) {
+      button.textContent = "Finish Battle First";
+    }
+
+    card.append(button);
+
+    if (cosmetic.equipped && cosmetic.id !== "default") {
+      const unequipButton = createButton(
+        "Restore Default",
+
+        "secondary-button collection-button",
+
+        restoreDefaultBackground,
+      );
+
+      unequipButton.disabled =
+        inventory.inBattle || savingTeam || equippingBackground;
+
+      card.append(unequipButton);
+    }
 
     container.append(card);
   });
+}
+
+// ================================
+// EQUIP COSMETIC
+// ================================
+
+async function equipCosmetic(cosmeticId) {
+  if (!inventory || equippingBackground || savingTeam) {
+    return;
+  }
+
+  if (inventory.inBattle) {
+    alert("Finish your current battle before changing your background.");
+
+    return;
+  }
+
+  const cosmetic = inventory.cosmetics.find((entry) => entry.id === cosmeticId);
+
+  if (!cosmetic) {
+    alert("You do not own this background.");
+
+    return;
+  }
+
+  if (cosmetic.equipped) {
+    return;
+  }
+
+  equippingBackground = true;
+
+  clearMessage();
+
+  renderInventory();
+
+  try {
+    const data = await apiRequest(
+      "/api/inventory/cosmetics/equip",
+
+      {
+        method: "POST",
+
+        body: JSON.stringify({
+          cosmeticId,
+        }),
+      },
+    );
+
+    // Preserve unsaved team changes.
+
+    inventory = data.inventory;
+
+    showMessage(
+      data.message,
+
+      "success",
+    );
+  } catch (error) {
+    showMessage(
+      error.message,
+
+      "error",
+    );
+
+    try {
+      const data = await apiRequest("/api/inventory");
+
+      inventory = data.inventory;
+    } catch (refreshError) {
+      console.error(refreshError);
+    }
+  } finally {
+    equippingBackground = false;
+
+    renderInventory();
+  }
+}
+
+// ================================
+// RESTORE DEFAULT BACKGROUND
+// ================================
+
+function restoreDefaultBackground() {
+  return equipCosmetic("default");
 }
 
 // ================================
@@ -843,7 +1006,7 @@ function resetTeam() {
 // ================================
 
 function confirmNavigation() {
-  if (savingTeam) {
+  if (savingTeam || equippingBackground) {
     return false;
   }
 
@@ -877,7 +1040,7 @@ async function handleLogout() {
 // ================================
 
 async function initializeInventory() {
-  if (loadingInventory || savingTeam) {
+  if (loadingInventory || savingTeam || equippingBackground) {
     return;
   }
 
@@ -950,6 +1113,12 @@ document.getElementById("logoutButton").addEventListener(
   "click",
 
   handleLogout,
+);
+
+document.getElementById("cosmeticStoreButton").addEventListener(
+  "click",
+
+  visitStore,
 );
 
 window.addEventListener(
