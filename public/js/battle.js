@@ -38,6 +38,43 @@ const battleMessage = document.getElementById("battleMessage");
 // UTILITY FUNCTIONS
 // ================================
 
+// Artwork is rendered inside the existing animation wrappers.
+const battleMonsterIds = new Set([
+  "emberfang", "aquafin", "thornling", "cinderclaw", "infernodon",
+  "tidefang", "abysshell", "vinefang", "oakguard"
+]);
+const leftFacingMonsters = new Set(["aquafin", "tidefang", "abysshell", "infernodon"]);
+
+function renderBattleArtwork(container, asset, side = null) {
+  const itemPaths = { potion: "/images/items/potion.png", superPotion: "/images/items/super-potion.png" };
+  const path = battleMonsterIds.has(asset.id)
+    ? `/images/monsters/${asset.id}.png`
+    : Object.hasOwn(itemPaths, asset.id) ? itemPaths[asset.id] : null;
+  const flip = side !== null && asset.id !== "oakguard" &&
+    (side === "player" ? leftFacingMonsters.has(asset.id) : !leftFacingMonsters.has(asset.id));
+  const key = JSON.stringify([asset.id, path, asset.icon, flip]);
+  if (container.dataset.artworkKey === key) return;
+  container.dataset.artworkKey = key;
+  container.replaceChildren();
+  const fallback = () => {
+    const span = document.createElement("span");
+    span.className = "battle-art-fallback";
+    span.textContent = asset.icon || "?";
+    span.setAttribute("aria-label", asset.name);
+    return span;
+  };
+  if (!path) { container.appendChild(fallback()); return; }
+  const img = document.createElement("img");
+  img.className = "battle-art-image" + (flip ? " battle-art-flipped" : "");
+  img.alt = asset.name;
+  img.draggable = false;
+  img.addEventListener("error", () => {
+    if (img.parentNode === container) img.replaceWith(fallback());
+  }, { once: true });
+  container.appendChild(img);
+  img.src = path;
+}
+
 function setText(id, text) {
   document.getElementById(id).textContent = text;
 }
@@ -217,7 +254,7 @@ function renderTeamIndicators(side, player) {
 
     indicator.className = "team-indicator";
 
-    indicator.textContent = monster.icon;
+    renderBattleArtwork(indicator, monster);
 
     indicator.title = `${monster.name}: ${monster.hp}/${monster.maxHP} HP`;
 
@@ -252,7 +289,7 @@ function renderFighter(side, player) {
 
   const sprite = document.getElementById(`${side}Sprite`);
 
-  sprite.textContent = monster.icon;
+  renderBattleArtwork(sprite, monster, side);
 
   sprite.className =
     `monster-sprite ${side}-sprite ` + monster.type.toLowerCase();
@@ -365,7 +402,7 @@ function renderSwitchOptions() {
 
     button.innerHTML = `
             <span class="switch-icon">
-                ${monster.icon}
+                
             </span>
 
             <strong>${monster.name}</strong>
@@ -377,6 +414,7 @@ function renderSwitchOptions() {
             <span>${status}</span>
         `;
 
+    renderBattleArtwork(button.querySelector(".switch-icon"), monster);
     button.disabled = index === player.activeIndex || monster.fainted;
 
     button.addEventListener("click", () => {
@@ -439,7 +477,7 @@ function renderItems() {
     button.className = "battle-item-button";
 
     button.innerHTML = `
-            <span class="item-icon">${item.icon}</span>
+            <span class="item-icon"></span>
 
             <strong>${item.name}</strong>
 
@@ -448,6 +486,7 @@ function renderItems() {
             <span>Owned: ${quantity}</span>
         `;
 
+    renderBattleArtwork(button.querySelector(".item-icon"), item);
     button.disabled =
       quantity <= 0 || monster.hp >= monster.maxHP || monster.fainted;
 
@@ -837,8 +876,6 @@ function renderBattle() {
       : capitalize(battle.difficulty || "normal"),
   );
 
-  document.getElementById("battleArena").dataset.background =
-    battle.equippedBackground || "default";
 
   renderFighter("player", getPlayer());
 
@@ -953,7 +990,7 @@ async function animateSwitch(event, nextBattle) {
 
   sprite.classList.remove("is-fainted");
 
-  sprite.textContent = monster.icon;
+  renderBattleArtwork(sprite, monster, side);
 
   sprite.className =
     `monster-sprite ${side}-sprite ` + monster.type.toLowerCase();

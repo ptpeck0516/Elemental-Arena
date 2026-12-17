@@ -869,6 +869,8 @@
 #battleArena[data-background="default"] {
 
     background-image:
+        linear-gradient(rgba(15, 23, 42, 0.12), rgba(15, 23, 42, 0.22)),
+        url("/images/backgrounds/default.webp"),
 
         radial-gradient(
             ellipse at 50% 100%,
@@ -891,6 +893,8 @@
 #battleArena[data-background="volcano"] {
 
     background-image:
+        linear-gradient(rgba(15, 23, 42, 0.12), rgba(15, 23, 42, 0.22)),
+        url("/images/backgrounds/volcano.webp"),
 
         radial-gradient(
             ellipse at 15% 100%,
@@ -920,6 +924,8 @@
 #battleArena[data-background="ocean"] {
 
     background-image:
+        linear-gradient(rgba(15, 23, 42, 0.12), rgba(15, 23, 42, 0.22)),
+        url("/images/backgrounds/ocean.webp"),
 
         radial-gradient(
             ellipse at 50% 100%,
@@ -943,6 +949,8 @@
 #battleArena[data-background="forest"] {
 
     background-image:
+        linear-gradient(rgba(15, 23, 42, 0.12), rgba(15, 23, 42, 0.22)),
+        url("/images/backgrounds/forest.webp"),
 
         radial-gradient(
             ellipse at 20% 100%,
@@ -963,4 +971,134 @@
             #14532d 70%,
             #166534 100%
         );
+}
+/* Battle artwork: transforms on the inner image never override combat animations. */
+#battleArena { min-height: 560px; }
+.monster-sprite {
+    display: grid;
+    place-items: center;
+    width: min(85%, 290px);
+    height: 290px;
+    bottom: 35px;
+}
+.battle-art-image { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.battle-art-flipped { transform: scaleX(-1); }
+.monster-platform { background: rgba(15, 23, 42, .28); border-color: transparent; box-shadow: none; }
+.team-indicator { overflow: hidden; flex-shrink: 0; }
+.team-indicator .battle-art-image { width: 90%; height: 90%; }
+.switch-icon, .item-icon { display: grid; place-items: center; width: 112px; height: 112px; }
+.item-icon { width: 90px; height: 90px; }
+@media (max-width: 800px) {
+    #battleArena { min-height: 560px; }
+    .monster-sprite { height: 235px; width: 90%; }
+}
+@media (max-width: 550px) {
+    #battleArena { min-height: 590px; }
+    .monster-sprite { height: 180px; bottom: 45px; }
+    .fighter-info { box-sizing: border-box; }
+}
+
+/* ================================
+   COMPACT BATTLE INFORMATION PANELS
+================================ */
+
+.fighter-info {
+    width: 65%;
+    max-width: 330px;
+
+    padding: 12px;
+    margin-top: 18px;
+
+    box-sizing: border-box;
+
+    background: rgba(15, 23, 42, 0.85);
+
+    border-radius: 12px;
+}
+
+.fighter-info h2 {
+    font-size: 22px;
+    line-height: 1.2;
+    margin: 0 0 4px;
+}
+
+#playerMonsterName,
+#opponentMonsterName {
+    font-size: 20px;
+    line-height: 1.2;
+    margin-bottom: 5px;
+}
+
+.fighter-info .element-badge {
+    font-size: 18px;
+    padding: 2px 9px;
+    line-height: 1.2;
+}
+
+/* Compact health display */
+
+.fighter-info .health-track {
+    height: 12px;
+    margin: 9px 0 4px;
+}
+
+#playerHPText,
+#opponentHPText {
+    font-size: 18px;
+    line-height: 1.2;
+}
+
+/* Compact team indicators */
+
+.fighter-info .team-indicators {
+    gap: 6px;
+    margin-top: 7px;
+}
+
+.fighter-info .team-indicator {
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.fighter-info .team-indicator img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Responsive information panels */
+
+@media (max-width: 800px) {
+
+    .fighter-info {
+        width: 85%;
+        padding: 10px;
+        margin-top: 14px;
+    }
+}
+
+@media (max-width: 550px) {
+
+    .fighter-info {
+        width: 95%;
+        padding: 8px;
+        margin-top: 10px;
+    }
+
+    .fighter-info h2 {
+        font-size: 20px;
+    }
+
+    #playerMonsterName,
+    #opponentMonsterName {
+        font-size: 18px;
+    }
+
+    .fighter-info .team-indicator {
+        width: 28px;
+        height: 28px;
+    }
 }
